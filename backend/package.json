@@ -1,0 +1,23 @@
+{
+  "name": "p7-aviso-campus-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "start": "node server.js",
+    "demo": "firebase emulators:exec --config ../firebase.json --project demo-aviso-campus --only auth,firestore 'node seed.js && node --watch server.js'",
+    "test": "firebase emulators:exec --config ../firebase.json --project demo-aviso-campus --only auth,firestore 'node --test'",
+    "rules:deploy": "firebase deploy --config ../firebase.json --only firestore:rules",
+    "role": "node role.js"
+  },
+  "dependencies": {
+    "express": "5.1.0",
+    "firebase-admin": "13.10.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "4.0.1",
+    "firebase": "11.10.0",
+    "firebase-tools": "14.27.0"
+  }
+}

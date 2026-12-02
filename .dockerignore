@@ -1,0 +1,8 @@
+**
+!backend/
+!backend/*.js
+!backend/Dockerfile
+!backend/package*.json
+!firebase.json
+!firestore.rules
+!firestore.indexes.json

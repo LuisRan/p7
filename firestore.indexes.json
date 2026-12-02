@@ -1,0 +1,7 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {"collectionGroup":"inbox","fieldPath":"body","indexes":[]},
+    {"collectionGroup":"devices","fieldPath":"token","indexes":[]}
+  ]
+}

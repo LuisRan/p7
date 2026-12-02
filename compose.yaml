@@ -1,0 +1,20 @@
+services:
+  demo:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: demo
+    ports:
+      - "127.0.0.1:8787:8787"
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9099:9099"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r => {if (!r.ok) process.exit(1)}).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+    volumes:
+      - firebase-cache:/root/.cache/firebase
+volumes:
+  firebase-cache:
