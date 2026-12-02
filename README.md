@@ -8,10 +8,10 @@ Práctica 7 de Desarrollo de Aplicaciones Móviles Nativas · ESCOM / IPN · gru
 
 Instala Flutter **3.38.9** con su SDK de Android, o Xcode con CocoaPods para iOS. Para Android usa JDK 21. Si Flutter selecciona otro JDK, configura `flutter config --jdk-dir="$JAVA_HOME"`. Acepta las licencias con `flutter doctor --android-licenses` y abre un AVD. Para iOS usa macOS, instala un runtime de simulador desde Xcode y arranca un iPhone simulado. `flutter doctor -v` valida las herramientas y `flutter devices` indica el ID de cada equipo.
 
-Con Flutter en el PATH, Node 22 y Java 21, clona la rama publicada y ejecuta la demo:
+Con Flutter en el PATH, Node 22 y Java 21, clona el repositorio y ejecuta la demo:
 
 ```sh
-git clone -b feature/cloud-notifications https://github.com/LuisRan/p7.git
+git clone https://github.com/LuisRan/p7.git
 cd p7
 ./scripts/demo
 ```

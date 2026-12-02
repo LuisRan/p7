@@ -16,9 +16,9 @@ El backlog se publicó en Issues. El intento de crear GitHub Projects se bloque�
 
 ## Repositorio y revisión
 
-- Repositorio público `LuisRan/p7` y rama de implementación `feature/cloud-notifications`. La rama `main` contiene la base del enunciado. [Rama de entrega](https://github.com/LuisRan/p7/tree/feature/cloud-notifications)
-- La credencial permitió publicar la rama y crear Issues. GitHub rechazó la escritura de Pull Requests y de archivos en `.github/workflows/`. Se incluyen [la descripción en inglés del PR](pull-request.md) y [la plantilla de CI](../.github/practice-checks.template.yml). Una cuenta autorizada puede activar el flujo publicando la plantilla como `.github/workflows/checks.yml`. [Comparar con main](https://github.com/LuisRan/p7/compare/main...feature/cloud-notifications?expand=1)
-- La revisión independiente, el estado de CI hospedada, la integración en `main` y la entrega en Classroom quedan pendientes de las cuentas correspondientes. La cuenta autora se identifica como `LuisRan`. [Issue de la entrega](https://github.com/LuisRan/p7/issues/1) · [Historial de commits](https://github.com/LuisRan/p7/commits/feature/cloud-notifications/)
+- El repositorio público publica la entrega en `main` para que la portada muestre el README con las capturas y la clonación predeterminada incluya la app. El trabajo se realizó en `feature/cloud-notifications`. [Repositorio de entrega](https://github.com/LuisRan/p7)
+- La credencial permitió publicar la rama y crear Issues. GitHub rechazó la escritura de Pull Requests y de archivos en `.github/workflows/`. La publicación en `main` se realizó mediante un avance directo y conserva los commits de la rama de implementación. Se incluyen [el borrador del PR en inglés](pull-request.md) y [la plantilla de CI](../.github/practice-checks.template.yml). Una cuenta autorizada puede activar el flujo publicando la plantilla como `.github/workflows/checks.yml`.
+- La revisión independiente, el estado de CI hospedada y la entrega en Classroom quedan pendientes de las cuentas correspondientes. La cuenta autora se identifica como `LuisRan`. [Issue de la entrega](https://github.com/LuisRan/p7/issues/1) · [Historial de commits](https://github.com/LuisRan/p7/commits/feature/cloud-notifications/)
 - Salones y POW son proyectos semestrales coordinados por el docente. Los repositorios e issues individuales asignados deben registrarse con sus enlaces y revisiones cuando estén identificados. La práctica no aporta evidencia de esas contribuciones ni del mínimo acumulado de PR y revisiones.
 
 ## Uso de IA
