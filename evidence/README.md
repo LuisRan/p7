@@ -8,6 +8,14 @@ Se clonó la rama publicada desde GitHub y se instalaron las dependencias con `n
 
 La imagen Docker se construyó desde el mismo clon. El primer arranque del contenedor en el equipo de prueba superó el tiempo de espera de Firestore mientras se ejecutaban las compilaciones móviles. El arranque con Node y Java en el host sí completó las pruebas.
 
+## Compilaciones y captura móvil
+
+El APK se compiló para Android con API mínima 24. Xcode compiló para un simulador iOS arm64 con mínimo 15.0. [Android](android-build.txt) · [iOS](ios-build.txt)
+
+El perfil individual se registró y editó en un AVD Android API 37 usando Firebase emulado. La interfaz confirmó el nombre guardado y mostró el rol Estudiante.
+
+<img src="android/perfil-editado.png" alt="Perfil de estudiante editado en un Android emulado" width="330">
+
 ## Pruebas automatizadas
 
 ```sh

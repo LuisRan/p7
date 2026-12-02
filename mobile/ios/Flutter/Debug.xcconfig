@@ -2,3 +2,6 @@
 #include "Generated.xcconfig"
 
 P7_APNS_ENVIRONMENT = development
+
+// The pinned CocoaPods include the arm64 simulator slice.
+EXCLUDED_ARCHS[sdk=iphonesimulator*] = i386

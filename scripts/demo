@@ -7,6 +7,26 @@ if ! command -v flutter >/dev/null; then
   exit 1
 fi
 
+# Route the demo over ADB when the Android emulator is available on the SDK.
+adb=$(command -v adb || true)
+if [[ -z "$adb" ]]; then
+  adb="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}/platform-tools/adb"
+fi
+if [[ -x "$adb" ]]; then
+  device=${1:-}
+  if [[ -z "$device" ]]; then
+    device=$("$adb" devices | awk '$1 ~ /^emulator-/ && $2 == "device" {print $1; exit}')
+    if [[ -n "$device" ]]; then set -- "$device"; fi
+  fi
+  if [[ "$device" == emulator-* && " $* " != *"--dart-define=EMULATOR_HOST="* ]]; then
+    if "$adb" -s "$device" reverse tcp:8787 tcp:8787 >/dev/null &&
+       "$adb" -s "$device" reverse tcp:8080 tcp:8080 >/dev/null &&
+       "$adb" -s "$device" reverse tcp:9099 tcp:9099 >/dev/null; then
+      set -- "$@" --dart-define=EMULATOR_HOST=127.0.0.1
+    fi
+  fi
+fi
+
 demo_ready() {
   [[ "$(curl -fsS --max-time 2 http://127.0.0.1:8787/health 2>/dev/null || true)" == '{"status":"ok","push":false}' ]]
 }

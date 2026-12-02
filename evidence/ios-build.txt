@@ -1,0 +1,6 @@
+$ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator ARCHS=arm64
+** BUILD SUCCEEDED **
+CFBundleIdentifier = mx.ipn.escom.avisoCampus
+MinimumOSVersion = 15.0
+CFBundleSupportedPlatforms = iPhoneSimulator
+Architectures = arm64

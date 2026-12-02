@@ -6,7 +6,7 @@ Práctica 7 de Desarrollo de Aplicaciones Móviles Nativas · ESCOM / IPN · gru
 
 ## Ejecutar desde un clon
 
-Instala Flutter **3.38.9** con su SDK de Android, o Xcode con CocoaPods para iOS. Para Android usa JDK 21, acepta las licencias con `flutter doctor --android-licenses` y abre un AVD. Para iOS usa macOS, instala un runtime de simulador desde Xcode y arranca un iPhone simulado. `flutter doctor -v` valida las herramientas y `flutter devices` indica el ID de cada equipo.
+Instala Flutter **3.38.9** con su SDK de Android, o Xcode con CocoaPods para iOS. Para Android usa JDK 21. Si Flutter selecciona otro JDK, configura `flutter config --jdk-dir="$JAVA_HOME"`. Acepta las licencias con `flutter doctor --android-licenses` y abre un AVD. Para iOS usa macOS, instala un runtime de simulador desde Xcode y arranca un iPhone simulado. `flutter doctor -v` valida las herramientas y `flutter devices` indica el ID de cada equipo.
 
 Con Flutter en el PATH, Node 22 y Java 21, clona la rama publicada y ejecuta la demo:
 
@@ -24,7 +24,7 @@ cd mobile
 flutter run -d <id-de-flutter-devices>
 ```
 
-La ruta comprobada desde un clon usa Node y Java en el host. Para dejar el backend levantado por separado usa `npm --prefix backend ci` y `npm --prefix backend run demo`. Deja esa terminal abierta y ejecuta `./scripts/mobile <id>` en otra. La demo usa el host Android `10.0.2.2` y el host iOS `127.0.0.1`. Si usas un dispositivo físico, configura `--dart-define=EMULATOR_HOST=<host-alcanzable>` y habilita acceso a los puertos de la demo en una red privada. Para Android con USB, puedes usar `adb reverse` para los puertos 8787, 8080 y 9099 y pasar `EMULATOR_HOST=127.0.0.1`.
+La ruta comprobada desde un clon usa Node y Java en el host. Para dejar el backend levantado por separado usa `npm --prefix backend ci` y `npm --prefix backend run demo`. Deja esa terminal abierta y ejecuta `./scripts/mobile <id>` en otra. El lanzador reenvía los puertos del emulador Android mediante ADB cuando está disponible. En una ejecución directa de Flutter, la demo usa `10.0.2.2` en Android y `127.0.0.1` en iOS. Si usas un dispositivo físico, configura `--dart-define=EMULATOR_HOST=<host-alcanzable>` y habilita acceso a los puertos de la demo en una red privada. Para Android con USB, puedes usar `adb reverse` para los puertos 8787, 8080 y 9099 y pasar `EMULATOR_HOST=127.0.0.1`.
 
 ### Cuentas de la demostración
 

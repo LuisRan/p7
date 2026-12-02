@@ -15,8 +15,8 @@ void main() {
   ) async {
     final services = await CampusServices.initialize();
     await services.auth.signOut();
-    if (Platform.isAndroid) await binding.convertFlutterSurfaceToImage();
     await tester.pumpWidget(CampusApp(services: services));
+    if (Platform.isAndroid) await binding.convertFlutterSurfaceToImage();
 
     Future<void> waitFor(Finder finder) async {
       for (var iteration = 0; iteration < 450; iteration++) {
@@ -27,6 +27,8 @@ void main() {
     }
 
     Future<void> tap(Finder finder) async {
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
       await waitFor(finder);
       await tester.ensureVisible(finder);
       await tester.pumpAndSettle();

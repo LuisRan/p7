@@ -1,0 +1,5 @@
+$ aapt dump badging app-debug.apk
+package: name='mx.ipn.escom.aviso_campus' versionCode='1' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'

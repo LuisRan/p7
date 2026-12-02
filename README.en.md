@@ -6,7 +6,7 @@ ESCOM / IPN, Native Mobile Application Development, Practice 7, group 7CV4. Avis
 
 ## Run from a clone
 
-Install Flutter **3.38.9**, Node 22 and Java 21. For Android, install JDK 21 and the Android SDK, accept the licences with `flutter doctor --android-licenses`, and start an Android emulator. For iOS, use macOS with Xcode, CocoaPods and a booted iPhone simulator. Find the device ID with `flutter devices`.
+Install Flutter **3.38.9**, Node 22 and Java 21. For Android, install the Android SDK and use JDK 21. If Flutter selects another JDK, run `flutter config --jdk-dir="$JAVA_HOME"`. Accept the licences with `flutter doctor --android-licenses`, and start an Android emulator. For iOS, use macOS with Xcode, CocoaPods and a booted iPhone simulator. Find the device ID with `flutter devices`.
 
 ```sh
 git clone -b feature/cloud-notifications https://github.com/LuisRan/p7.git
