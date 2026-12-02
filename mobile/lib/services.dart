@@ -98,7 +98,8 @@ class CampusServices {
     await Firebase.initializeApp(
       options: FirebaseOptions(
         projectId: demo ? 'demo-aviso-campus' : _project,
-        apiKey: demo ? '12345' : apiKey,
+        // Firebase Installations on iOS requires 39 URL-safe characters starting with A.
+        apiKey: demo ? 'AVISO_CAMPUS_EMULATOR_ONLY_____________' : apiKey,
         appId: demo
             ? '1:100000000001:${Platform.isAndroid ? 'android' : 'ios'}:0123456789abcdef'
             : appId,
