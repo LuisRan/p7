@@ -1,0 +1,4 @@
+PASS clean GitHub clone → isolated startup → Firebase demo sign-in for all three accounts
+PASS one, several and all produce 1, 2 and 3 inbox registrations
+PASS owner can read, other account gets HTTP 403, absent notice gets HTTP 404
+PASS /health reports push=false for the emulated environment

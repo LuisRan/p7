@@ -24,7 +24,7 @@ cd mobile
 flutter run -d <id-de-flutter-devices>
 ```
 
-Con Node 22 y Java 21, puedes sustituir Docker por `npm --prefix backend ci` y `npm --prefix backend run demo`. Deja esa terminal abierta y ejecuta `./scripts/mobile <id>` en otra. La demo usa el host Android `10.0.2.2` y el host iOS `127.0.0.1`. Si usas un dispositivo físico, configura `--dart-define=EMULATOR_HOST=<host-alcanzable>` y habilita acceso a los puertos de la demo en una red privada. Para Android con USB, puedes usar `adb reverse` para los puertos 8787, 8080 y 9099 y pasar `EMULATOR_HOST=127.0.0.1`.
+La ruta comprobada desde un clon usa Node y Java en el host. Con Node 22 y Java 21, puedes sustituir Docker por `npm --prefix backend ci` y `npm --prefix backend run demo`. Deja esa terminal abierta y ejecuta `./scripts/mobile <id>` en otra. La demo usa el host Android `10.0.2.2` y el host iOS `127.0.0.1`. Si usas un dispositivo físico, configura `--dart-define=EMULATOR_HOST=<host-alcanzable>` y habilita acceso a los puertos de la demo en una red privada. Para Android con USB, puedes usar `adb reverse` para los puertos 8787, 8080 y 9099 y pasar `EMULATOR_HOST=127.0.0.1`.
 
 ### Cuentas de la demostración
 

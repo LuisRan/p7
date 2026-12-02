@@ -14,7 +14,7 @@ cd p7
 ./scripts/demo
 ```
 
-The script starts the Firebase Authentication and Firestore emulators, seeds three accounts, starts the API, and launches the mobile app. With several devices connected you can pass one ID, for example `./scripts/demo emulator-5554`. The first run downloads dependencies. Use `docker compose down` to stop the services. With Node 22 and Java 21 you can instead run `npm --prefix backend ci` and `npm --prefix backend run demo`; in a second terminal use `./scripts/mobile <device-id>`.
+The script starts the Firebase Authentication and Firestore emulators, seeds three accounts, starts the API, and launches the mobile app. With several devices connected you can pass one ID, for example `./scripts/demo emulator-5554`. The first run downloads dependencies. Use `docker compose down` to stop the services. The local Node and Java startup was verified from a clean clone. With Node 22 and Java 21, run `npm --prefix backend ci` and `npm --prefix backend run demo`; in a second terminal use `./scripts/mobile <device-id>`.
 
 | Account | Email | Role |
 | --- | --- | --- |

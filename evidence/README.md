@@ -2,6 +2,12 @@
 
 Los emuladores de Firebase ejecutan Authentication y Firestore y aplican las reglas reales. Las pruebas de transporte usan un doble de FCM que registra las solicitudes recibidas y simula la aceptación o el rechazo de tokens. Las capturas de la demo corresponden al historial y la interfaz, con la modalidad identificada en cada imagen.
 
+## Arranque desde un clon
+
+Se clonó la rama publicada desde GitHub y se instalaron las dependencias con `npm ci`. La API local autenticó a Ana, Bruno y Administración. Se verificaron envíos con uno, dos y tres destinatarios y el rechazo HTTP 403 al leer el historial de otra cuenta. [Resultado de la prueba desde el clon](clone-smoke.txt)
+
+La imagen Docker se construyó desde el mismo clon. El primer arranque del contenedor en el equipo de prueba superó el tiempo de espera de Firestore mientras se ejecutaban las compilaciones móviles. El arranque con Node y Java en el host sí completó las pruebas.
+
 ## Pruebas automatizadas
 
 ```sh
