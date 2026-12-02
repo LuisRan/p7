@@ -1,0 +1,36 @@
+# Aviso Campus
+
+ESCOM / IPN, Native Mobile Application Development, Practice 7, group 7CV4. Aviso Campus lets students receive academic announcements and lets administrators address one, several, or all eligible accounts.
+
+[Español](README.md) · [Evidence and test matrix](evidence/README.md) · [Architecture and decisions](<README for IAS/README.md>)
+
+## Run from a clone
+
+Install Flutter **3.38.9** and Docker Compose. For Android, install JDK 21 and the Android SDK, accept the licences with `flutter doctor --android-licenses`, and start an Android emulator. For iOS, use macOS with Xcode, CocoaPods and a booted iPhone simulator. Find the device ID with `flutter devices`.
+
+```sh
+git clone -b feature/cloud-notifications https://github.com/LuisRan/p7.git
+cd p7
+./scripts/demo <device-id>
+```
+
+The script starts the Firebase Authentication and Firestore emulators, seeds three accounts, starts the API, and launches the mobile app. The first run downloads dependencies. Use `docker compose down` to stop the services. With Node 22 and Java 21 you can instead run `npm --prefix backend ci` and `npm --prefix backend run demo`; in a second terminal use `./scripts/mobile <device-id>`.
+
+| Account | Email | Role |
+| --- | --- | --- |
+| Ana | `ana@example.test` | Student |
+| Bruno | `bruno@example.test` | Student |
+| Administración | `admin@example.test` | Administrator |
+
+The emulator password is `AvisoDemo2026!` for all accounts. The sign-in screen provides shortcuts.
+
+1. Sign in as Administración. In **Enviar**, send one notice to Ana, one to Ana and Bruno, and one with **Todas las cuentas autorizadas** enabled.
+2. Sign in as Bruno and open **Historial**. His inbox contains the two-account and general notices. Ana also receives the individual notice.
+3. Load an inbox while connected, then disconnect and open a previously synchronized notice. Firestore serves the account’s local copy and resumes synchronization when the connection returns.
+4. Open **Tema y apariencia** to switch between IPN Burgundy and ESCOM Blue, and between system, light and dark appearance.
+
+The default mode uses Firebase emulators to demonstrate the inbox flow without cloud credentials. Remote notifications require a Firebase project, an HTTPS API and platform setup. Follow the [cloud and push guide](<README for IAS/cloud.md>).
+
+## Checks
+
+Run `npm --prefix backend ci` and `npm --prefix backend test` with the emulator ports free. In `mobile/`, run `flutter pub get --enforce-lockfile`, `flutter analyze` and `flutter build apk --debug`. On macOS with Xcode, run `flutter build ios --debug --simulator`. The [CI template](.github/practice-checks.template.yml) defines jobs for the rules and API suites and both platform builds. The [test matrix](evidence/README.md) records the environments and outcomes.

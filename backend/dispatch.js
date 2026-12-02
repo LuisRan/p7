@@ -131,7 +131,7 @@ export async function dispatchNotice(db, sendPush, actor, key, notice) {
   });
 
   const jobs = (await dispatch.collection('results').get()).docs;
-  const results = {};
+  const results = Object.create(null);
   for (let offset = 0; offset < jobs.length; offset += 8) {
     const group = jobs.slice(offset, offset + 8);
     await Promise.all(group.map(async ({ id: uid, ref }) => {

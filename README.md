@@ -1,0 +1,61 @@
+# Aviso Campus
+
+Práctica 7 de Desarrollo de Aplicaciones Móviles Nativas · ESCOM / IPN · grupo 7CV4. Aviso Campus permite recibir comunicados académicos y enviar avisos a cuentas de la práctica desde un panel de administración.
+
+[English](README.en.md) · [Enunciado](<Práctica 07 - Desarrollo de una aplicación que consuma servicios de la nube - 2027-1.md>) · [Evidencias y matriz](evidence/README.md) · [Arquitectura y decisiones](<README for IAS/README.md>)
+
+## Ejecutar desde un clon
+
+Instala Flutter **3.38.9** con su SDK de Android, o Xcode con CocoaPods para iOS. Para Android usa JDK 21, acepta las licencias con `flutter doctor --android-licenses` y abre un AVD. Para iOS usa macOS, instala un runtime de simulador desde Xcode y arranca un iPhone simulado. `flutter doctor -v` valida las herramientas y `flutter devices` indica el ID de cada equipo.
+
+Clona la rama publicada de la práctica y ejecuta la demo con Docker Compose activo:
+
+```sh
+git clone -b feature/cloud-notifications https://github.com/LuisRan/p7.git
+cd p7
+./scripts/demo <id-de-flutter-devices>
+```
+
+Este comando levanta Firebase Authentication y Cloud Firestore emulados, inicia la API, crea tres cuentas y abre la app. La primera ejecución descarga herramientas y dependencias. Detén el stack con `docker compose down`. También puedes iniciar los servicios por separado en cualquier shell con Docker.
+
+```sh
+docker compose up --build --wait
+cd mobile
+flutter run -d <id-de-flutter-devices>
+```
+
+Con Node 22 y Java 21, puedes sustituir Docker por `npm --prefix backend ci` y `npm --prefix backend run demo`. Deja esa terminal abierta y ejecuta `./scripts/mobile <id>` en otra. La demo usa el host Android `10.0.2.2` y el host iOS `127.0.0.1`. Si usas un dispositivo físico, configura `--dart-define=EMULATOR_HOST=<host-alcanzable>` y habilita acceso a los puertos de la demo en una red privada. Para Android con USB, puedes usar `adb reverse` para los puertos 8787, 8080 y 9099 y pasar `EMULATOR_HOST=127.0.0.1`.
+
+### Cuentas de la demostración
+
+| Cuenta | Correo | Rol |
+| --- | --- | --- |
+| Ana | `ana@example.test` | Estudiante |
+| Bruno | `bruno@example.test` | Estudiante |
+| Administración | `admin@example.test` | Administrador |
+
+La contraseña de emulador es `AvisoDemo2026!` para las tres cuentas. La pantalla de acceso incluye botones para seleccionarlas. También puedes registrar una cuenta y editar su nombre en **Perfil**.
+
+1. Entra como Administración y abre **Enviar**. Redacta un aviso para Ana, otro para Ana y Bruno y un tercero con **Todas las cuentas autorizadas**.
+2. Cierra sesión y abre el **Historial** de Bruno. Ahí se muestran los avisos para dos cuentas y el general. En la cuenta de Ana también se muestra el individual.
+3. Abre una vez el historial de Ana con conexión, desconecta la red y vuelve al historial o al detalle. Firestore utiliza los documentos almacenados localmente. Los avisos posteriores aparecen al restablecer la sincronización.
+4. Usa el menú **Tema y apariencia** para elegir Guinda IPN o Azul ESCOM y cambiar entre claro, oscuro o la configuración del sistema.
+
+La demo escribe el historial mediante Firebase emulado y permite probar el permiso nativo desde **Perfil**. La entrega remota requiere el proyecto Firebase, el backend HTTPS y los registros de cada plataforma descritos en la [guía de FCM/APNs](<README for IAS/cloud.md>).
+
+## Comprobaciones
+
+```sh
+npm --prefix backend ci
+npm --prefix backend test
+
+cd mobile
+flutter pub get --enforce-lockfile
+flutter analyze
+flutter build apk --debug
+flutter build ios --debug --simulator  # macOS con Xcode
+```
+
+Ejecuta las pruebas de backend con los puertos 8080 y 9099 libres. La [plantilla de CI](.github/practice-checks.template.yml) está preparada para ejecutar las reglas y la API sobre Firebase Emulator Suite y compila ambas plataformas. La [matriz de pruebas](evidence/README.md) registra los resultados y sus entornos.
+
+La aplicación se desarrolló para esta práctica. La contribución, el flujo del PR, el sprint y el uso de IA se registran en [entrega y autoría](<README for IAS/delivery.md>).
