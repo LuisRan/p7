@@ -31,6 +31,17 @@ The emulator password is `AvisoDemo2026!` for all accounts. The sign-in screen p
 
 The default mode uses Firebase emulators to demonstrate the inbox flow without cloud credentials. Remote notifications require a Firebase project, an HTTPS API and platform setup. Follow the [cloud and push guide](<README for IAS/cloud.md>).
 
+## App screenshots
+
+The integration test captured these screens with the Firebase emulators. The admin panel shows notices saved in each recipient’s inbox.
+
+| Flow | Android · API 37 emulator | iOS · 27.2 simulator |
+| --- | --- | --- |
+| Send results | <img src="evidence/android/03-envio.png" alt="Send results on Android" width="280"> | <img src="evidence/ios/03-envio.png" alt="Send results on iOS" width="280"> |
+| Offline inbox | <img src="evidence/android/05-sin-red.png" alt="Cached inbox on Android" width="280"> | <img src="evidence/ios/05-sin-red.png" alt="Cached inbox on iOS" width="280"> |
+
+[Full gallery and test matrix](evidence/README.md).
+
 ## Checks
 
 Run `npm --prefix backend ci` and `npm --prefix backend test` with the emulator ports free. In `mobile/`, run `flutter pub get --enforce-lockfile`, `flutter analyze` and `flutter build apk --debug`. On macOS with Xcode, run `flutter build ios --debug --simulator`. The [CI template](.github/practice-checks.template.yml) defines jobs for the rules and API suites and both platform builds. The [test matrix](evidence/README.md) records the environments and outcomes.

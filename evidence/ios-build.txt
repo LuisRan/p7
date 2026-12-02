@@ -1,4 +1,4 @@
-$ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator ARCHS=arm64
+$ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- ARCHS=arm64 EXCLUDED_ARCHS=i386 FLUTTER_TARGET=lib/main.dart
 ** BUILD SUCCEEDED **
 CFBundleIdentifier = mx.ipn.escom.avisoCampus
 MinimumOSVersion = 15.0

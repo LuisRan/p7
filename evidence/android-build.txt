@@ -1,4 +1,5 @@
-$ aapt dump badging app-debug.apk
+$ flutter build apk --debug --no-pub --target-platform=android-arm64 --dart-define=EMULATOR_HOST=127.0.0.1
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
 package: name='mx.ipn.escom.aviso_campus' versionCode='1' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 sdkVersion:'24'
 targetSdkVersion:'36'

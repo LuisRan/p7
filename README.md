@@ -43,6 +43,17 @@ La contraseña de emulador es `AvisoDemo2026!` para las tres cuentas. La pantall
 
 La demo escribe el historial mediante Firebase emulado y permite probar el permiso nativo desde **Perfil**. La entrega remota requiere el proyecto Firebase, el backend HTTPS y los registros de cada plataforma descritos en la [guía de FCM/APNs](<README for IAS/cloud.md>).
 
+## Capturas de la app
+
+La prueba de integración capturó estas pantallas con Firebase emulado. El panel muestra los avisos guardados en el historial de cada destinatario.
+
+| Flujo | Android · Emulador API 37 | iOS · Simulador 27.2 |
+| --- | --- | --- |
+| Resultado del envío | <img src="evidence/android/03-envio.png" alt="Resultado del envío en Android" width="280"> | <img src="evidence/ios/03-envio.png" alt="Resultado del envío en iOS" width="280"> |
+| Historial sin conexión | <img src="evidence/android/05-sin-red.png" alt="Historial de avisos desde la caché en Android" width="280"> | <img src="evidence/ios/05-sin-red.png" alt="Historial de avisos desde la caché en iOS" width="280"> |
+
+[Galería completa y matriz de pruebas](evidence/README.md).
+
 ## Comprobaciones
 
 ```sh
