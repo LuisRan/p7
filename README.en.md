@@ -6,7 +6,7 @@ ESCOM / IPN, Native Mobile Application Development, Practice 7, group 7CV4. Avis
 
 ## Run from a clone
 
-Install Flutter **3.38.9** and Docker Compose. For Android, install JDK 21 and the Android SDK, accept the licences with `flutter doctor --android-licenses`, and start an Android emulator. For iOS, use macOS with Xcode, CocoaPods and a booted iPhone simulator. Find the device ID with `flutter devices`.
+Install Flutter **3.38.9**, Node 22 and Java 21. For Android, install JDK 21 and the Android SDK, accept the licences with `flutter doctor --android-licenses`, and start an Android emulator. For iOS, use macOS with Xcode, CocoaPods and a booted iPhone simulator. Find the device ID with `flutter devices`.
 
 ```sh
 git clone -b feature/cloud-notifications https://github.com/LuisRan/p7.git
@@ -14,7 +14,7 @@ cd p7
 ./scripts/demo
 ```
 
-The script starts the Firebase Authentication and Firestore emulators, seeds three accounts, starts the API, and launches the mobile app. With several devices connected you can pass one ID, for example `./scripts/demo emulator-5554`. The first run downloads dependencies. Use `docker compose down` to stop the services. The local Node and Java startup was verified from a clean clone. With Node 22 and Java 21, run `npm --prefix backend ci` and `npm --prefix backend run demo`; in a second terminal use `./scripts/mobile <device-id>`.
+The script starts the Firebase Authentication and Firestore emulators, seeds three accounts, starts the API, and launches the mobile app. With several devices connected you can pass one ID, for example `./scripts/demo emulator-5554`. The first run downloads dependencies. The local Node and Java startup was verified from a clean clone. To use Docker Compose, run `P7_DEMO_BACKEND=docker ./scripts/demo` and later stop that stack with `docker compose down`. To keep the backend running in a separate terminal, run `npm --prefix backend ci` and `npm --prefix backend run demo`; in a second terminal use `./scripts/mobile <device-id>`.
 
 | Account | Email | Role |
 | --- | --- | --- |

@@ -1,9 +1,46 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
 if ! command -v flutter >/dev/null; then
   echo "Install Flutter 3.38.9 and add flutter/bin to PATH." >&2
   exit 1
 fi
-docker compose up --build --wait
-exec ./scripts/mobile "$@"
+
+demo_ready() {
+  [[ "$(curl -fsS --max-time 2 http://127.0.0.1:8787/health 2>/dev/null || true)" == '{"status":"ok","push":false}' ]]
+}
+
+if demo_ready; then
+  exec ./scripts/mobile "$@"
+fi
+
+if [[ "${P7_DEMO_BACKEND:-local}" == docker ]]; then
+  docker compose up --build --wait
+  exec ./scripts/mobile "$@"
+fi
+
+if ! command -v npm >/dev/null || ! "${JAVA_HOME:+$JAVA_HOME/bin/}java" -version >/dev/null 2>&1; then
+  echo "Install Node 22 and Java 21, or run P7_DEMO_BACKEND=docker ./scripts/demo." >&2
+  exit 1
+fi
+
+npm --prefix backend ci --no-fund
+set -m
+npm --prefix backend run demo &
+backend_pid=$!
+trap 'kill -INT -- "-$backend_pid" 2>/dev/null || true; wait "$backend_pid" 2>/dev/null || true' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+for ((attempt = 0; attempt < 120; attempt++)); do
+  if demo_ready; then
+    ./scripts/mobile "$@"
+    exit $?
+  fi
+  if ! kill -0 "$backend_pid" 2>/dev/null; then break; fi
+  sleep 2
+done
+
+echo "The demo did not become ready. Review the Firebase startup output above." >&2
+exit 1

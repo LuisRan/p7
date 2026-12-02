@@ -2,13 +2,13 @@
 
 Práctica 7 de Desarrollo de Aplicaciones Móviles Nativas · ESCOM / IPN · grupo 7CV4. Aviso Campus permite recibir comunicados académicos y enviar avisos a cuentas de la práctica desde un panel de administración.
 
-[English](README.en.md) · [Enunciado](<Práctica 07 - Desarrollo de una aplicación que consuma servicios de la nube - 2027-1.md>) · [Evidencias y matriz](evidence/README.md) · [Arquitectura y decisiones](<README for IAS/README.md>)
+[English](README.en.md) · [Enunciado](<Práctica 07 - Desarrollo de una aplicación que consuma servicios de la nube - 2027-1.md>) · [Evidencias y matriz](evidence/README.md) · [Arquitectura y decisiones](<README for IAS/README.md>)
 
 ## Ejecutar desde un clon
 
 Instala Flutter **3.38.9** con su SDK de Android, o Xcode con CocoaPods para iOS. Para Android usa JDK 21, acepta las licencias con `flutter doctor --android-licenses` y abre un AVD. Para iOS usa macOS, instala un runtime de simulador desde Xcode y arranca un iPhone simulado. `flutter doctor -v` valida las herramientas y `flutter devices` indica el ID de cada equipo.
 
-Clona la rama publicada de la práctica y ejecuta la demo con Docker Compose activo:
+Con Flutter en el PATH, Node 22 y Java 21, clona la rama publicada y ejecuta la demo:
 
 ```sh
 git clone -b feature/cloud-notifications https://github.com/LuisRan/p7.git
@@ -16,7 +16,7 @@ cd p7
 ./scripts/demo
 ```
 
-Este comando levanta Firebase Authentication y Cloud Firestore emulados, inicia la API, crea tres cuentas y abre la app. Con varios dispositivos conectados puedes pasar su ID, por ejemplo `./scripts/demo emulator-5554`. La primera ejecución descarga herramientas y dependencias. Detén el stack con `docker compose down`. También puedes iniciar los servicios por separado en cualquier shell con Docker.
+Este comando levanta Firebase Authentication y Cloud Firestore emulados, inicia la API, crea tres cuentas y abre la app. Con varios dispositivos conectados puedes pasar su ID, por ejemplo `./scripts/demo emulator-5554`. La primera ejecución descarga herramientas y dependencias. Para usar Docker Compose ejecuta `P7_DEMO_BACKEND=docker ./scripts/demo` y detén ese stack con `docker compose down`. También puedes iniciar los servicios por separado.
 
 ```sh
 docker compose up --build --wait
@@ -24,7 +24,7 @@ cd mobile
 flutter run -d <id-de-flutter-devices>
 ```
 
-La ruta comprobada desde un clon usa Node y Java en el host. Con Node 22 y Java 21, puedes sustituir Docker por `npm --prefix backend ci` y `npm --prefix backend run demo`. Deja esa terminal abierta y ejecuta `./scripts/mobile <id>` en otra. La demo usa el host Android `10.0.2.2` y el host iOS `127.0.0.1`. Si usas un dispositivo físico, configura `--dart-define=EMULATOR_HOST=<host-alcanzable>` y habilita acceso a los puertos de la demo en una red privada. Para Android con USB, puedes usar `adb reverse` para los puertos 8787, 8080 y 9099 y pasar `EMULATOR_HOST=127.0.0.1`.
+La ruta comprobada desde un clon usa Node y Java en el host. Para dejar el backend levantado por separado usa `npm --prefix backend ci` y `npm --prefix backend run demo`. Deja esa terminal abierta y ejecuta `./scripts/mobile <id>` en otra. La demo usa el host Android `10.0.2.2` y el host iOS `127.0.0.1`. Si usas un dispositivo físico, configura `--dart-define=EMULATOR_HOST=<host-alcanzable>` y habilita acceso a los puertos de la demo en una red privada. Para Android con USB, puedes usar `adb reverse` para los puertos 8787, 8080 y 9099 y pasar `EMULATOR_HOST=127.0.0.1`.
 
 ### Cuentas de la demostración
 
