@@ -1,0 +1,4 @@
+Android Emulator API 37 · standalone debug build · Firebase emulators
+PASS Firebase Auth session and inbox restored after force-stop and relaunch.
+PASS Android denied the native notification permission and the inbox remained available.
+PASS Azul ESCOM in dark mode.

@@ -23,6 +23,14 @@ La prueba de integración pasó en un AVD Android API 37 con una imagen Google P
 | Historial sin conexión de Firestore | <img src="android/05-sin-red.png" alt="Historial sin conexión de Firestore en Android" width="300"> | <img src="ios/05-sin-red.png" alt="Historial sin conexión de Firestore en iOS" width="300"> |
 | Detalle desde la caché | <img src="android/06-detalle.png" alt="Detalle desde la caché en Android" width="300"> | <img src="ios/06-detalle.png" alt="Detalle desde la caché en iOS" width="300"> |
 
+### Comprobaciones manuales con el APK normal
+
+En el AVD se inició sesión como Ana y se relanzó el proceso. Firebase restauró la cuenta y cargó su historial. Después se denegó el permiso nativo de notificaciones y se comprobó que los avisos seguían disponibles. Se verificó también el tema Azul ESCOM en modo oscuro. [Registro de comprobaciones](android/native-checks.txt)
+
+| Sesión restaurada | Permiso denegado | Azul ESCOM oscuro |
+| --- | --- | --- |
+| <img src="android/07-restauracion.png" alt="Historial de Ana después de reabrir Android" width="250"> | <img src="android/08-permiso.png" alt="Perfil informa permiso de notificaciones denegado" width="250"> | <img src="android/09-azul-oscuro.png" alt="Historial en Azul ESCOM oscuro" width="250"> |
+
 ## Pruebas automatizadas
 
 ```sh
@@ -44,12 +52,12 @@ P7_SCREENSHOTS=/ruta/absoluta/a/capturas flutter drive \
 | Caso | Emuladores de Firebase y API | Android | iOS |
 | --- | --- | --- | --- |
 | Registro, credenciales incorrectas y cierre | Sign-in con token real del emulador para las pruebas de API | Pasó en el AVD | Pasó en el simulador |
-| Restaurar sesión al relanzar la app | Sesión persistente con Firebase Authentication | En verificación | En verificación |
+| Restaurar sesión al relanzar la app | Sesión persistente con Firebase Authentication | Pasó tras detener y relanzar el proceso | Pendiente relanzamiento manual |
 | Consultar y editar perfil propio | Pasó | Pasó | Pasó |
 | Autoasignar administrador y acceder a otro perfil | Ambos accesos rechazados | Pasó. Ambos intentos rechazados | Pasó. Ambos intentos rechazados |
 | Enviar a uno, varios y todos | Pasó la selección con la API y el doble de entrega | Pasó. Alcance e historial verificados desde la app | Pasó. Alcance e historial verificados desde la app |
 | Intentos concurrentes con la misma clave | Pasó. Mismo ID y un intento al dispositivo | API común probada | API común probada |
-| Permiso denegado e historial conservado | La escritura al historial es independiente de los tokens | En verificación | En verificación |
+| Permiso denegado e historial conservado | La escritura al historial es independiente de los tokens | Pasó con el diálogo nativo y el historial visible | Pendiente interacción con el diálogo nativo |
 | Caché sin red y reconexión | Firestore y API emulados | Pasó. Detalle en caché y consulta al servidor tras reconectar | Pasó. Detalle en caché y consulta al servidor tras reconectar |
 | Renovación, token inválido y cambio de cuenta | Pasó con emuladores y doble de FCM | Pendiente con FCM | Pendiente con FCM/APNs |
 | Push en primer plano, segundo plano y apertura con sesión inválida | Requiere transporte remoto | Pendiente con Firebase real | Pendiente con Firebase real y dispositivo firmado |
