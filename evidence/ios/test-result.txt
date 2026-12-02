@@ -1,0 +1,2 @@
+Flutter integration test · iPhone 18 Pro simulated · iOS 27.2 · Firebase Authentication and Firestore emulated
+All tests passed.

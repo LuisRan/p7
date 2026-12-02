@@ -1,0 +1,2 @@
+Flutter integration test · Android Emulator API 37 · Firebase Authentication and Firestore emulated
+All tests passed.

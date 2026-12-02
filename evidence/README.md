@@ -12,9 +12,16 @@ La imagen Docker se construyó desde el mismo clon. El primer arranque del conte
 
 El APK se compiló para Android con API mínima 24. Xcode compiló para un simulador iOS arm64 con mínimo 15.0. [Android](android-build.txt) · [iOS](ios-build.txt)
 
-El perfil individual se registró y editó en un AVD Android API 37 usando Firebase emulado. La interfaz confirmó el nombre guardado y mostró el rol Estudiante.
+La prueba de integración pasó en un AVD Android API 37 con una imagen Google Play y en un iPhone 18 Pro simulado con iOS 27.2 en Xcode 27.2. Ambas ejecuciones utilizaron Authentication y Firestore emulados. Los resultados marcados como **Demo** corresponden a la escritura en historial. [Resultado Android](android/test-result.txt) · [Resultado iOS](ios/test-result.txt)
 
-<img src="android/perfil-editado.png" alt="Perfil de estudiante editado en un Android emulado" width="330">
+| Caso | Android · Emulador API 37 | iOS · Simulador 27.2 |
+| --- | --- | --- |
+| Credenciales incorrectas | <img src="android/01-credenciales.png" alt="Credenciales incorrectas en Android" width="300"> | <img src="ios/01-credenciales.png" alt="Credenciales incorrectas en iOS" width="300"> |
+| Perfil editado | <img src="android/02-perfil.png" alt="Perfil editado en Android" width="300"> | <img src="ios/02-perfil.png" alt="Perfil editado en iOS" width="300"> |
+| Resultado del aviso general | <img src="android/03-envio.png" alt="Resultado del aviso general en Android" width="300"> | <img src="ios/03-envio.png" alt="Resultado del aviso general en iOS" width="300"> |
+| Historial de Bruno | <img src="android/04-bruno.png" alt="Historial de Bruno en Android" width="300"> | <img src="ios/04-bruno.png" alt="Historial de Bruno en iOS" width="300"> |
+| Historial sin conexión de Firestore | <img src="android/05-sin-red.png" alt="Historial sin conexión de Firestore en Android" width="300"> | <img src="ios/05-sin-red.png" alt="Historial sin conexión de Firestore en iOS" width="300"> |
+| Detalle desde la caché | <img src="android/06-detalle.png" alt="Detalle desde la caché en Android" width="300"> | <img src="ios/06-detalle.png" alt="Detalle desde la caché en iOS" width="300"> |
 
 ## Pruebas automatizadas
 
@@ -25,7 +32,7 @@ npm --prefix backend test
 
 Se ejecutaron seis pruebas. Incluyen autoasignación como administrador al crear o modificar un perfil, lectura de otro UID, lectura de la colección de perfiles, acceso al historial de otra cuenta, envío por usuario normal y solicitudes sin sesión. Firestore y la API concuerdan en las denegaciones. El conjunto también prueba deduplicación concurrente, resultado parcial, renovación, eliminación de un token inválido y cambio de vínculo a una segunda cuenta. [Salida de las pruebas](backend-tests.txt)
 
-Para repetir la prueba móvil con el backend de demo activo, desde `mobile/` ejecuta el siguiente comando con el ID de cada dispositivo. Usa una sesión de demo recién iniciada para evitar avisos repetidos de corridas anteriores.
+Para repetir la prueba móvil con el backend de demo activo, desde `mobile/` ejecuta el siguiente comando con el ID de cada dispositivo. Usa una sesión de demo recién iniciada para evitar avisos repetidos de corridas anteriores. En Android, si usas ADB para los puertos 8787, 8080 y 9099, agrega `--dart-define=EMULATOR_HOST=127.0.0.1`.
 
 ```sh
 P7_SCREENSHOTS=/ruta/absoluta/a/capturas flutter drive \
@@ -36,13 +43,14 @@ P7_SCREENSHOTS=/ruta/absoluta/a/capturas flutter drive \
 
 | Caso | Emuladores de Firebase y API | Android | iOS |
 | --- | --- | --- | --- |
-| Registro, credenciales incorrectas, restauración y cierre | Sign-in con token real del emulador para las pruebas de API | En verificación | En verificación |
-| Consultar y editar perfil propio | Pasó | En verificación | En verificación |
-| Autoasignar administrador y acceder a otro perfil | Ambos accesos rechazados | En verificación | En verificación |
-| Enviar a uno, varios y todos | Pasó la selección con la API y el doble de entrega | En verificación | En verificación |
+| Registro, credenciales incorrectas y cierre | Sign-in con token real del emulador para las pruebas de API | Pasó en el AVD | Pasó en el simulador |
+| Restaurar sesión al relanzar la app | Sesión persistente con Firebase Authentication | En verificación | En verificación |
+| Consultar y editar perfil propio | Pasó | Pasó | Pasó |
+| Autoasignar administrador y acceder a otro perfil | Ambos accesos rechazados | Pasó. Ambos intentos rechazados | Pasó. Ambos intentos rechazados |
+| Enviar a uno, varios y todos | Pasó la selección con la API y el doble de entrega | Pasó. Alcance e historial verificados desde la app | Pasó. Alcance e historial verificados desde la app |
 | Intentos concurrentes con la misma clave | Pasó. Mismo ID y un intento al dispositivo | API común probada | API común probada |
 | Permiso denegado e historial conservado | La escritura al historial es independiente de los tokens | En verificación | En verificación |
-| Caché sin red y reconexión | Firestore y API emulados | En verificación | En verificación |
+| Caché sin red y reconexión | Firestore y API emulados | Pasó. Detalle en caché y consulta al servidor tras reconectar | Pasó. Detalle en caché y consulta al servidor tras reconectar |
 | Renovación, token inválido y cambio de cuenta | Pasó con emuladores y doble de FCM | Pendiente con FCM | Pendiente con FCM/APNs |
 | Push en primer plano, segundo plano y apertura con sesión inválida | Requiere transporte remoto | Pendiente con Firebase real | Pendiente con Firebase real y dispositivo firmado |
 
