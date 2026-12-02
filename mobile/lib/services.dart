@@ -98,7 +98,7 @@ class CampusServices {
     await Firebase.initializeApp(
       options: FirebaseOptions(
         projectId: demo ? 'demo-aviso-campus' : _project,
-        apiKey: demo ? 'AIzaSy000000000000000000000000000000000' : apiKey,
+        apiKey: demo ? '12345' : apiKey,
         appId: demo
             ? '1:100000000001:${Platform.isAndroid ? 'android' : 'ios'}:0123456789abcdef'
             : appId,
