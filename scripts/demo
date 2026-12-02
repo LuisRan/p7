@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if ! command -v flutter >/dev/null; then
+  echo "Install Flutter 3.38.9 and add flutter/bin to PATH." >&2
+  exit 1
+fi
+docker compose up --build --wait
+exec ./scripts/mobile "$@"
