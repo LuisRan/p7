@@ -35,6 +35,7 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
   Map<String, dynamic>? detail;
   int section = 0;
   bool signingOut = false;
+  bool deviceChecked = false;
 
   @override
   void initState() {
@@ -52,10 +53,7 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
     widget.events.addListener(handleNotice);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        handleNotice();
-        syncQuietly();
-      }
+      if (mounted) handleNotice();
     });
   }
 
@@ -145,96 +143,105 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-        stream: profileUpdates,
-        builder: (context, snapshot) {
-          final data = snapshot.data?.data();
-          final admin = data?['role'] == 'admin';
-          final tab = !admin && section > 1 ? 0 : section;
-          return Scaffold(
-            appBar: AppBar(
-              leading: detail == null
-                  ? null
-                  : BackButton(onPressed: () => setState(() => detail = null)),
-              title: Text(detail == null ? 'Aviso Campus' : 'Aviso'),
-              actions: [
-                widget.settings,
-                IconButton(
-                  tooltip: 'Cerrar sesión',
-                  icon: const Icon(Icons.logout),
-                  onPressed: signingOut ? null : logout,
-                ),
-              ],
+  Widget build(
+    BuildContext context,
+  ) => StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+    stream: profileUpdates,
+    builder: (context, snapshot) {
+      final data = snapshot.data?.data();
+      if (data != null && !deviceChecked) {
+        deviceChecked = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !signingOut) syncQuietly();
+        });
+      }
+      final admin = data?['role'] == 'admin';
+      final tab = !admin && section > 1 ? 0 : section;
+      return Scaffold(
+        appBar: AppBar(
+          leading: detail == null
+              ? null
+              : BackButton(onPressed: () => setState(() => detail = null)),
+          title: Text(detail == null ? 'Aviso Campus' : 'Aviso'),
+          actions: [
+            widget.settings,
+            IconButton(
+              tooltip: 'Cerrar sesión',
+              icon: const Icon(Icons.logout),
+              onPressed: signingOut ? null : logout,
             ),
-            body: switch ((data, tab, detail)) {
-              (null, _, _) when snapshot.hasError => CampusScroll(
-                child: FeedbackText(errorText(snapshot.error!), isError: true),
-              ),
-              (null, _, _) when !snapshot.hasData => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              (null, _, _) => CampusScroll(
-                child: ProfileEditor(
-                  profile: profile,
-                  email: widget.user.email,
-                ),
-              ),
-              (_, 0, final current?) => CampusScroll(
-                child: NoticeDetail(data: current),
-              ),
-              (_, 0, _) => CampusScroll(
-                child: Inbox(
-                  history: history,
-                  onOpen: (notice) => setState(() => detail = notice),
-                ),
-              ),
-              (final profileData?, 1, _) => CampusScroll(
-                child: ProfileEditor(
-                  profile: profile,
-                  email: widget.user.email,
-                  data: profileData,
-                  requestPermission: () => widget.push.sync(ask: true),
-                ),
-              ),
-              _ => CampusScroll(
-                child: Composer(
-                  key: ValueKey(widget.user.uid),
-                  services: widget.services,
-                  user: widget.user,
-                ),
-              ),
-            },
-            bottomNavigationBar: data == null
-                ? null
-                : NavigationBar(
-                    selectedIndex: tab,
-                    onDestinationSelected: (index) => setState(() {
-                      detail = null;
-                      section = index;
-                    }),
-                    destinations: [
-                      const NavigationDestination(
-                        icon: Icon(Icons.inbox_outlined),
-                        selectedIcon: Icon(Icons.inbox),
-                        label: 'Historial',
-                      ),
-                      const NavigationDestination(
-                        icon: Icon(Icons.person_outline),
-                        selectedIcon: Icon(Icons.person),
-                        label: 'Perfil',
-                      ),
-                      if (admin)
-                        const NavigationDestination(
-                          icon: Icon(Icons.send_outlined),
-                          selectedIcon: Icon(Icons.send),
-                          label: 'Enviar',
-                        ),
-                    ],
-                  ),
-          );
+          ],
+        ),
+        body: switch ((data, tab, detail)) {
+          (null, _, _) when snapshot.hasError => CampusScroll(
+            child: FeedbackText(errorText(snapshot.error!), isError: true),
+          ),
+          (null, _, _) when !snapshot.hasData => const Center(
+            child: CircularProgressIndicator(),
+          ),
+          (null, _, _) => CampusScroll(
+            child: ProfileEditor(profile: profile, email: widget.user.email),
+          ),
+          (_, 0, final current?) => CampusScroll(
+            child: NoticeDetail(data: current),
+          ),
+          (_, 0, _) => CampusScroll(
+            child: Inbox(
+              history: history,
+              onOpen: (notice) {
+                if (!signingOut &&
+                    widget.services.auth.currentUser?.uid == widget.user.uid) {
+                  setState(() => detail = notice);
+                }
+              },
+            ),
+          ),
+          (final profileData?, 1, _) => CampusScroll(
+            child: ProfileEditor(
+              profile: profile,
+              email: widget.user.email,
+              data: profileData,
+              requestPermission: () => widget.push.sync(ask: true),
+            ),
+          ),
+          _ => CampusScroll(
+            child: Composer(
+              key: ValueKey(widget.user.uid),
+              services: widget.services,
+              user: widget.user,
+            ),
+          ),
         },
+        bottomNavigationBar: data == null
+            ? null
+            : NavigationBar(
+                selectedIndex: tab,
+                onDestinationSelected: (index) => setState(() {
+                  detail = null;
+                  section = index;
+                }),
+                destinations: [
+                  const NavigationDestination(
+                    icon: Icon(Icons.inbox_outlined),
+                    selectedIcon: Icon(Icons.inbox),
+                    label: 'Historial',
+                  ),
+                  const NavigationDestination(
+                    icon: Icon(Icons.person_outline),
+                    selectedIcon: Icon(Icons.person),
+                    label: 'Perfil',
+                  ),
+                  if (admin)
+                    const NavigationDestination(
+                      icon: Icon(Icons.send_outlined),
+                      selectedIcon: Icon(Icons.send),
+                      label: 'Enviar',
+                    ),
+                ],
+              ),
       );
+    },
+  );
 }
 
 String displayTime(Object? value, BuildContext context) {

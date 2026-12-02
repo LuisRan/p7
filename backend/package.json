@@ -6,7 +6,7 @@
   "engines": {"node": ">=22"},
   "scripts": {
     "start": "node server.js",
-    "demo": "firebase emulators:exec --config ../firebase.json --project demo-aviso-campus --only auth,firestore 'node seed.js && node --watch server.js'",
+    "demo": "firebase emulators:exec --config ../firebase.json --project demo-aviso-campus --only auth,firestore 'node server.js --seed-demo'",
     "test": "firebase emulators:exec --config ../firebase.json --project demo-aviso-campus --only auth,firestore 'node --test'",
     "rules:deploy": "firebase deploy --config ../firebase.json --only firestore:rules",
     "role": "node role.js"

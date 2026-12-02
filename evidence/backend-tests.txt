@@ -1,10 +1,10 @@
 $ npm --prefix backend test
-✔ recipient resolution handles one, several, all and unknown accounts (319.0425ms)
-✔ API authenticates real emulator tokens, checks roles and minimizes directory fields (219.499417ms)
-✔ push double verifies private payload, idempotency, device renewal and account change (3882.532625ms)
-✔ an authenticated user creates and edits only permitted profile fields (798.855583ms)
-✔ cross-account profile access and directory enumeration are denied (61.232542ms)
-✔ history belongs to its recipient; clients cannot write history or devices (52.065708ms)
+✔ recipient resolution handles one, several, all and unknown accounts (29267.654875ms)
+✔ API authenticates real emulator tokens, checks roles and minimizes directory fields (4049.734625ms)
+✔ push double verifies private payload, idempotency, device renewal and account change (9692.96175ms)
+✔ an authenticated user creates and edits only permitted profile fields (38752.913167ms)
+✔ cross-account profile access and directory enumeration are denied (462.210708ms)
+✔ history belongs to its recipient; clients cannot write history or devices (347.5785ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 6
@@ -12,5 +12,5 @@ $ npm --prefix backend test
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 4858.940083
+ℹ duration_ms 54647.340041
 ✔  Script exited successfully (code 0)

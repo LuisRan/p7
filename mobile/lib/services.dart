@@ -235,9 +235,10 @@ class PushDevices {
   }
 
   void _notify(RemoteMessage message, bool open) {
+    final id = message.data['noticeId'];
     onNotice(
       NoticeEvent(
-        message.data['noticeId'] as String?,
+        id is String ? id : null,
         services.auth.currentUser?.uid,
         open: open,
       ),

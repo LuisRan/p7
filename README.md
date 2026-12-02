@@ -13,10 +13,10 @@ Clona la rama publicada de la práctica y ejecuta la demo con Docker Compose act
 ```sh
 git clone -b feature/cloud-notifications https://github.com/LuisRan/p7.git
 cd p7
-./scripts/demo <id-de-flutter-devices>
+./scripts/demo
 ```
 
-Este comando levanta Firebase Authentication y Cloud Firestore emulados, inicia la API, crea tres cuentas y abre la app. La primera ejecución descarga herramientas y dependencias. Detén el stack con `docker compose down`. También puedes iniciar los servicios por separado en cualquier shell con Docker.
+Este comando levanta Firebase Authentication y Cloud Firestore emulados, inicia la API, crea tres cuentas y abre la app. Con varios dispositivos conectados puedes pasar su ID, por ejemplo `./scripts/demo emulator-5554`. La primera ejecución descarga herramientas y dependencias. Detén el stack con `docker compose down`. También puedes iniciar los servicios por separado en cualquier shell con Docker.
 
 ```sh
 docker compose up --build --wait

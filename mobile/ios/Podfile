@@ -28,6 +28,8 @@ flutter_ios_podfile_setup
 
 target 'Runner' do
   use_frameworks!
+  # Match firebase_core 4.4.0 to build the Firebase Firestore binary for both iOS targets.
+  pod 'FirebaseFirestore', :git => 'https://github.com/invertase/firestore-ios-sdk-frameworks.git', :tag => '12.8.0'
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do

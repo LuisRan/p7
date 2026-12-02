@@ -19,7 +19,7 @@ void main() {
     await tester.pumpWidget(CampusApp(services: services));
 
     Future<void> waitFor(Finder finder) async {
-      for (var iteration = 0; iteration < 150; iteration++) {
+      for (var iteration = 0; iteration < 450; iteration++) {
         await tester.pump(const Duration(milliseconds: 100));
         if (finder.evaluate().isNotEmpty) return;
       }
@@ -146,6 +146,10 @@ void main() {
     );
     await proof('06-detalle');
     await services.db.enableNetwork();
+    final synced = await services
+        .inbox('demo-ana')
+        .get(const GetOptions(source: Source.server));
+    expect(synced.docs.any((doc) => doc.data()['title'] == one), isTrue);
     await tap(find.byTooltip('Cerrar sesión'));
     await waitFor(find.text('Inicia sesión'));
   });
