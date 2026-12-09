@@ -68,7 +68,7 @@ void main() {
     final runId = DateTime.now().millisecondsSinceEpoch.toRadixString(36);
     final studentEmail = 'alumna-$runId@example.test';
     final studentName = 'Ana ($platform)';
-    final updatedName = 'Ana verificada ($platform)';
+    final updatedName = 'Ana verificada ($platform) $runId';
     final one = 'Aviso individual · $platform · $runId';
     final several = 'Aviso para dos · $platform · $runId';
     final all = 'Aviso general · $platform · $runId';
@@ -121,9 +121,9 @@ void main() {
       );
     }
 
-    await tap(find.text('$updatedName · Estudiante'));
+    await tap(find.widgetWithText(CheckboxListTile, updatedName));
     await compose(one, 1);
-    await tap(find.text('Bruno · Estudiante'));
+    await tap(find.widgetWithText(CheckboxListTile, 'Bruno'));
     await compose(several, 2);
     await tap(find.text('Todas las cuentas autorizadas'));
     await compose(all, 3);

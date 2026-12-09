@@ -19,7 +19,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, sessionAlias)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mx.ipn.escom.aviso_campus/session")
             .setMethodCallHandler { call, result ->
                 try {
                     when (call.method) {

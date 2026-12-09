@@ -2,7 +2,7 @@
 
 Práctica 7 de Desarrollo de Aplicaciones Móviles Nativas · ESCOM / IPN · grupo 7CV4. Aviso Campus permite recibir comunicados académicos y enviar avisos a cuentas de la práctica desde un panel de administración.
 
-[English](README.en.md) · [Enunciado](<Práctica 07 - Desarrollo de una aplicación que consuma servicios de la nube - 2027-1.md>) · [Capturas](#capturas-de-la-app) · [Matriz de pruebas](#matriz-de-pruebas) · [Entrega](#entrega-sprint-y-autoría) · [Arquitectura y decisiones](<README for IAS/README.md>)
+[English](README.en.md) · [Enunciado](<Práctica 07 - Desarrollo de una aplicación que consuma servicios de la nube - 2027-1.md>) · [Capturas del servidor](#capturas-con-el-servidor-por-ssh) · [Capturas de la demo](#capturas-de-la-app) · [Matriz de pruebas](#matriz-de-pruebas) · [Entrega](#entrega-sprint-y-autoría) · [Arquitectura y decisiones](<README for IAS/README.md>)
 
 **Resultado de la verificación.** La demo arrancó desde un clon limpio, se compiló para Android e iOS y pasó las pruebas de integración en ambos entornos. Las seis pruebas automatizadas de backend y reglas pasaron. La entrega remota por FCM/APNs sigue pendiente de verificación.
 
@@ -49,7 +49,7 @@ La demo escribe el historial mediante Firebase emulado y permite probar el permi
 
 El modo `SELF_HOSTED` usa una API HTTPS o un túnel SSH hacia un servidor externo. Los contenedores de Aviso Campus usan un frontend en loopback, una red Docker privada para la API y almacenamiento SQLite persistente. La API crea cuentas, valida contraseñas con scrypt, emite sesiones revocables, limita los datos por UID y asigna el rol administrador desde el servidor. Los avisos quedan en el historial con ID y resultado por destinatario. La app consulta los nuevos avisos en la vista Historial y conserva una copia por cuenta para cuando se pierde la conexión.
 
-**Evidencia del servidor.** Se comprobó `/aviso-campus/health` desde la Mac a través de SSH y se obtuvo HTTP 401 al consultar sin sesión. En un contenedor aislado del mismo backend pasaron el registro, las credenciales incorrectas, la edición de perfil, los rechazos de privilegios y acceso ajeno, los envíos a uno, dos y tres destinatarios, la deduplicación concurrente, la revocación de sesión y la persistencia tras reiniciar. Se compiló el cliente autohospedado en Android y para el simulador de iOS. Queda pendiente ejecutar la prueba móvil de extremo a extremo contra el servidor. Las capturas de abajo corresponden a la demo con Firebase Emulator Suite.
+**Evidencia del servidor.** Se comprobó `/aviso-campus/health` desde la Mac a través de SSH y se obtuvo HTTP 401 al consultar sin sesión. En un contenedor aislado del mismo backend pasaron el registro, las credenciales incorrectas, la edición de perfil, los rechazos de privilegios y acceso ajeno, los envíos a uno, dos y tres destinatarios, la deduplicación concurrente, la revocación de sesión y la persistencia tras reiniciar. La prueba móvil de extremo a extremo pasó en Android API 37 y en un iPhone 18 Pro Max simulado con iOS 27.2. Las apps accedieron a la misma API y base SQLite alojadas en el servidor por un túnel SSH.
 
 **Alcance.** El servidor autohospedado sustituye autenticación y almacenamiento por su propia API. La especificación pide Firebase Authentication y FCM/APNs de forma explícita. El modo Firebase de la app conserva esas integraciones. Para verificar push remoto todavía hacen falta las credenciales y el proyecto de Firebase, más la firma de iOS y APNs. En modo autohospedado la entrega es al historial y no hay notificaciones del sistema en segundo plano. [Guía de Firebase y APNs](<README for IAS/cloud.md>)
 
@@ -69,6 +69,20 @@ Para un simulador iOS, ejecuta lo siguiente desde la raíz del clon. En el emula
 ```
 
 El modo autohospedado registra las cuentas desde la app. El operador del servidor promueve a la cuenta administradora después de registrarla. Para montar una instancia propia y repetir las pruebas, consulta la [guía de despliegue](deploy/self-hosted/README.md).
+
+## Capturas con el servidor por SSH
+
+Las dos pruebas registraron una cuenta, rechazaron la contraseña incorrecta, validaron la restauración de sesión desde el almacenamiento seguro y guardaron el nombre del perfil. La API rechazó los intentos de elevar el rol (HTTP 403) y de abrir un aviso ajeno (HTTP 404). Se enviaron avisos individuales, para dos personas y generales. El historial de Bruno mostró los dos que le correspondían y el detalle individual se abrió desde la cuenta destinataria.
+
+| Caso | Android · AVD API 37 | iOS · iPhone 18 Pro Max simulado |
+| --- | --- | --- |
+| Credenciales incorrectas | <img src="evidence/hosted/android/01-credenciales.png" alt="Credenciales incorrectas en Android" width="300"> | <img src="evidence/hosted/ios/01-credenciales.png" alt="Credenciales incorrectas en iOS" width="300"> |
+| Perfil actualizado | <img src="evidence/hosted/android/02-perfil.png" alt="Perfil actualizado en Android" width="300"> | <img src="evidence/hosted/ios/02-perfil.png" alt="Perfil actualizado en iOS" width="300"> |
+| Resultado del envío general | <img src="evidence/hosted/android/03-envio.png" alt="Resultado del envío general en Android" width="300"> | <img src="evidence/hosted/ios/03-envio.png" alt="Resultado del envío general en iOS" width="300"> |
+| Historial de Bruno | <img src="evidence/hosted/android/04-bruno.png" alt="Historial de Bruno en Android" width="300"> | <img src="evidence/hosted/ios/04-bruno.png" alt="Historial de Bruno en iOS" width="300"> |
+| Detalle del aviso individual | <img src="evidence/hosted/android/05-detalle.png" alt="Detalle del aviso individual en Android" width="300"> | <img src="evidence/hosted/ios/05-detalle.png" alt="Detalle del aviso individual en iOS" width="300"> |
+
+El backend real guardó los avisos en el historial. La entrega push por FCM/APNs sigue pendiente. El despliegue temporal se retiró al finalizar. [Registro de la verificación](evidence/hosted/verification.txt)
 
 ## Capturas de la app
 
@@ -241,7 +255,7 @@ $ npm --prefix backend test
 | Push en primer plano, segundo plano y apertura con sesión inválida | Requiere transporte remoto | Pendiente con Firebase real | Pendiente con Firebase real y dispositivo firmado |
 
 
-Los avisos que aparecen en las capturas corresponden al historial de la demo. Para comprobar envío remoto se necesita un proyecto Firebase y la API en HTTPS. En iOS se requieren además un equipo Apple Developer, una credencial APNs configurada en Firebase y un iPhone firmado. La entrega en segundo plano depende de permisos, conectividad y restricciones del sistema al detener la app. [Configuración y pasos para reproducir FCM/APNs](<README for IAS/cloud.md>)
+Las capturas muestran el historial del servidor autohospedado y el de la demo con Firebase Emulator Suite, cada uno identificado en su galería. Para comprobar envío remoto se necesita un proyecto Firebase y la API en HTTPS. En iOS se requieren además un equipo Apple Developer, una credencial APNs configurada en Firebase y un iPhone firmado. La entrega en segundo plano depende de permisos, conectividad y restricciones del sistema al detener la app. [Configuración y pasos para reproducir FCM/APNs](<README for IAS/cloud.md>)
 
 ## Arquitectura y control de acceso
 

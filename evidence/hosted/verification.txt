@@ -1,0 +1,26 @@
+Aviso Campus · 2026-12-09 · backend SQLite en un servidor Linux separado
+
+Conexión privada por SSH
+  GET /aviso-campus/health: HTTP 200, {"status":"ok","mode":"self-hosted","push":false}
+  GET /aviso-campus/v1/inbox sin sesión: HTTP 401
+
+Prueba móvil de extremo a extremo
+  Android: AVD API 37, integración PASÓ (42 s). El identificador de la compilación
+  de prueba usa un sufijo para conservar la aplicación instalada previamente.
+  iOS: iPhone 18 Pro Max simulado, iOS 27.2, integración PASÓ (28 s).
+  En ambas: contraseña incorrecta, registro, recuperación de sesión desde
+  almacenamiento seguro, edición de perfil, rol ajeno rechazado (HTTP 403),
+  envíos individual, para dos y general, visibilidad por cuenta, apertura del
+  detalle propio y rechazo de aviso ajeno (HTTP 404).
+
+Filas verificadas en SQLite en el servidor (destinatarios)
+  iOS: individual 1, para dos 2, general 5.
+  Android: individual 1, para dos 2, general 6.
+  El aviso general abarcó las cuentas de prueba existentes en cada corrida.
+
+Prueba del backend en contenedor aislado en el servidor
+  PASS registro, sesión, roles y perfil; envíos 1/2/3, deduplicación, aislamiento y persistencia tras reiniciar.
+
+Retiro posterior verificado
+  Se eliminaron los contenedores, sus redes, las imágenes instaladas para la
+  prueba y el directorio temporal de Aviso Campus. El puerto quedó cerrado.
