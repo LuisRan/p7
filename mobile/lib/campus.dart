@@ -130,9 +130,7 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => StreamBuilder<Map<String, dynamic>?>(
+  Widget build(BuildContext context) => StreamBuilder<Map<String, dynamic>?>(
     stream: profileUpdates,
     builder: (context, snapshot) {
       final data = snapshot.data;
@@ -163,14 +161,16 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
           (null, _, _) when snapshot.hasError => CampusScroll(
             child: FeedbackText(errorText(snapshot.error!), isError: true),
           ),
-          (null, _, _) when snapshot.connectionState == ConnectionState.waiting => const Center(
-            child: CircularProgressIndicator(),
-          ),
+          (null, _, _)
+              when snapshot.connectionState == ConnectionState.waiting =>
+            const Center(child: CircularProgressIndicator()),
           (null, _, _) => CampusScroll(
             child: ProfileEditor(
               user: widget.user,
               onSave: (name) => widget.services.saveProfile(
-                widget.user, name, creating: true,
+                widget.user,
+                name,
+                creating: true,
               ),
             ),
           ),
@@ -193,9 +193,13 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
               user: widget.user,
               data: profileData,
               onSave: (name) => widget.services.saveProfile(
-                widget.user, name, creating: false,
+                widget.user,
+                name,
+                creating: false,
               ),
-              requestPermission: selfHosted ? null : () => widget.push.sync(ask: true),
+              requestPermission: selfHosted
+                  ? null
+                  : () => widget.push.sync(ask: true),
             ),
           ),
           _ => CampusScroll(
@@ -255,9 +259,7 @@ class Inbox extends StatelessWidget {
   final ValueChanged<Map<String, dynamic>> onOpen;
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => StreamBuilder<CampusHistory>(
+  Widget build(BuildContext context) => StreamBuilder<CampusHistory>(
     stream: history,
     builder: (context, snapshot) {
       final theme = Theme.of(context);
@@ -444,7 +446,9 @@ class _ProfileEditorState extends State<ProfileEditor> {
         ),
         if (selfHosted) ...[
           const SizedBox(height: 24),
-          const Text('Los avisos se actualizan en el historial al conectarse al servidor.'),
+          const Text(
+            'Los avisos se actualizan en el historial al conectarse al servidor.',
+          ),
         ],
         if (widget.requestPermission case final permission?) ...[
           const SizedBox(height: 24),

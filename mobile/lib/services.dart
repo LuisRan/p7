@@ -144,8 +144,11 @@ class CampusServices {
           backend.host.isEmpty ||
           (backend.scheme != 'https' &&
               !(backend.scheme == 'http' &&
-                  const ['127.0.0.1', 'localhost', '10.0.2.2']
-                      .contains(backend.host)))) {
+                  const [
+                    '127.0.0.1',
+                    'localhost',
+                    '10.0.2.2',
+                  ].contains(backend.host)))) {
         throw ServiceError('Configura la URL del servidor o del túnel SSH.');
       }
       final services = CampusServices(
@@ -228,10 +231,12 @@ class CampusServices {
         .orderBy('createdAt', descending: true)
         .limit(100)
         .snapshots(includeMetadataChanges: true)
-        .map((snapshot) => CampusHistory(
-          snapshot.docs.map((doc) => doc.data()).toList(),
-          fromCache: snapshot.metadata.isFromCache,
-        ));
+        .map(
+          (snapshot) => CampusHistory(
+            snapshot.docs.map((doc) => doc.data()).toList(),
+            fromCache: snapshot.metadata.isFromCache,
+          ),
+        );
   }
 
   Future<void> saveProfile(
@@ -246,9 +251,9 @@ class CampusServices {
           .set({'displayName': name, 'role': 'user'})
           .timeout(const Duration(seconds: 12));
     } else {
-      await profile(account.uid)
-          .update({'displayName': name})
-          .timeout(const Duration(seconds: 12));
+      await profile(
+        account.uid,
+      ).update({'displayName': name}).timeout(const Duration(seconds: 12));
     }
   }
 
@@ -294,7 +299,11 @@ class CampusServices {
       throw ServiceError('La sesión cambió.', 401);
     }
     final result = await _jsonRequest(
-      method, path, token: token, body: body, idempotencyKey: idempotencyKey,
+      method,
+      path,
+      token: token,
+      body: body,
+      idempotencyKey: idempotencyKey,
     );
     if (auth.currentUser?.uid != account.uid) {
       throw ServiceError('La sesión cambió.', 401);
@@ -447,7 +456,11 @@ class PushDevices {
     if (!enable) {
       await messaging.setAutoInitEnabled(false);
       if (stored != null) {
-        await services.request(CampusAccount.fromFirebase(user), 'DELETE', '/v1/devices/$stored');
+        await services.request(
+          CampusAccount.fromFirebase(user),
+          'DELETE',
+          '/v1/devices/$stored',
+        );
       }
       return 'Permiso sin conceder. Puedes consultar el historial o activarlo en Ajustes.';
     }

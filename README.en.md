@@ -33,7 +33,7 @@ The default mode uses Firebase emulators to demonstrate the inbox flow without c
 
 ## Self-hosted mode over SSH
 
-The optional self-hosted backend stores accounts, profiles and notices in persistent SQLite and runs behind a private Docker gateway. The Flutter client connects through an SSH forward and keeps a per-account inbox cache. The server and tunnel passed verification. Mobile builds and device tests for this mode are pending. The screenshots below show the Firebase Emulator Suite demo. Self-hosted notices synchronize with the inbox. Remote FCM/APNs notifications still require the corresponding provider configuration. [Deployment and connection guide](deploy/self-hosted/README.md)
+The optional self-hosted backend stores accounts, profiles and notices in persistent SQLite and runs behind a private Docker gateway. The Flutter client connects through an SSH forward and keeps a per-account inbox cache. The server and tunnel passed verification. The Android build and the iOS simulator build succeeded. End-to-end mobile tests against the server are pending. The screenshots below show the Firebase Emulator Suite demo. Self-hosted notices synchronize with the inbox. Remote FCM/APNs notifications still require the corresponding provider configuration. [Deployment and connection guide](deploy/self-hosted/README.md)
 
 ## App screenshots
 

@@ -56,17 +56,13 @@ class _HostedSession {
     final result = await services._jsonRequest(
       'POST',
       displayName == null ? '/v1/auth/login' : '/v1/auth/register',
-      body: {
-        'email': email,
-        'password': password,
-        if (displayName != null) 'displayName': displayName,
-      },
+      body: {'email': email, 'password': password, 'displayName': ?displayName},
     );
     final user = _readAccount(result['user'] as Map<String, dynamic>);
-    await _vault.invokeMethod<void>('write', jsonEncode({
-      ...result,
-      'server': services.baseUrl.toString(),
-    }));
+    await _vault.invokeMethod<void>(
+      'write',
+      jsonEncode({...result, 'server': services.baseUrl.toString()}),
+    );
     _token = result['token'] as String;
     account = user;
     _changes.add(user);
@@ -85,7 +81,11 @@ class _HostedSession {
     }
     try {
       final data = await services._jsonRequest(
-        method, path, token: token, body: body, idempotencyKey: idempotencyKey,
+        method,
+        path,
+        token: token,
+        body: body,
+        idempotencyKey: idempotencyKey,
       );
       if (_token != token || !identical(account, user)) {
         throw ServiceError('La sesión cambió.', 401);
@@ -113,7 +113,9 @@ class _HostedSession {
       });
 
   Stream<(Map<String, dynamic>?, bool)> _watch(
-    CampusAccount user, String path, String resource,
+    CampusAccount user,
+    String path,
+    String resource,
   ) async* {
     final key = _cacheKey(user, resource);
     if (_cached(key) case final cached?) yield (cached, true);
@@ -124,7 +126,9 @@ class _HostedSession {
         if (identical(account, user)) yield (data, false);
       } on ServiceError catch (error) {
         if (error.status == 401) return;
-        if (error.status != null && error.status! < 500 && error.status != 429) {
+        if (error.status != null &&
+            error.status! < 500 &&
+            error.status != 429) {
           rethrow;
         }
         if (identical(account, user)) yield (_cached(key), true);
@@ -146,9 +150,15 @@ class _HostedSession {
 
   Future<void> saveProfile(CampusAccount user, String name) async {
     final data = await request(
-      user, 'PATCH', '/v1/profile', body: {'displayName': name},
+      user,
+      'PATCH',
+      '/v1/profile',
+      body: {'displayName': name},
     );
-    await services.prefs.setString(_cacheKey(user, 'profile'), jsonEncode(data));
+    await services.prefs.setString(
+      _cacheKey(user, 'profile'),
+      jsonEncode(data),
+    );
   }
 
   Future<void> signOut(CampusAccount user) async {

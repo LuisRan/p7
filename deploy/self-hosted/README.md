@@ -37,3 +37,17 @@ docker run --rm -i --network none --read-only \
   --tmpfs /tmp:rw,noexec,nosuid,size=8m,mode=1777 \
   aviso-campus-backend node --input-type=module < deploy/self-hosted/smoke.mjs
 ```
+
+## Prueba móvil y capturas
+
+Para ejecutar la prueba de integración, registra `bruno@example.test` con nombre visible `Bruno` y `admin@example.test` con nombre visible `Administración`. Asigna a la segunda el rol administrador con el comando anterior. Usa la misma contraseña de prueba para ambas y guárdala en la variable de entorno `P7_HOSTED_TEST_PASSWORD` en tu terminal. La prueba registra una tercera cuenta para cada ejecución.
+
+Con el túnel abierto, inicia el dispositivo y ejecuta lo siguiente desde `mobile/`. Para Android, usa `adb reverse tcp:18787 tcp:18787` o reemplaza `127.0.0.1` por `10.0.2.2` en un AVD estándar.
+
+```sh
+P7_SCREENSHOTS=/ruta/absoluta/a/capturas flutter drive --debug -d <id> \
+  --driver=test_driver/capture.dart --target=integration_test/hosted_test.dart \
+  --dart-define=SELF_HOSTED=true \
+  --dart-define=BACKEND_URL=http://127.0.0.1:18787/aviso-campus \
+  --dart-define=P7_HOSTED_TEST_PASSWORD="$P7_HOSTED_TEST_PASSWORD"
+```

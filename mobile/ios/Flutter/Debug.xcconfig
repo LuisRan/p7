@@ -3,5 +3,6 @@
 
 P7_APNS_ENVIRONMENT = development
 
-// The pinned CocoaPods include the arm64 simulator slice.
+// A debug simulator build only needs the architecture of the Mac that runs it.
+ARCHS[sdk=iphonesimulator*] = $(NATIVE_ARCH_ACTUAL)
 EXCLUDED_ARCHS[sdk=iphonesimulator*] = i386
