@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'composer.dart';
@@ -19,7 +18,7 @@ class CampusHome extends StatefulWidget {
   });
 
   final CampusServices services;
-  final User user;
+  final CampusAccount user;
   final PushDevices push;
   final ValueNotifier<NoticeEvent?> events;
   final Widget settings;
@@ -29,9 +28,8 @@ class CampusHome extends StatefulWidget {
 }
 
 class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
-  late final DocumentReference<Map<String, dynamic>> profile;
-  late final Stream<DocumentSnapshot<Map<String, dynamic>>> profileUpdates;
-  late final Stream<QuerySnapshot<Map<String, dynamic>>> history;
+  late final Stream<Map<String, dynamic>?> profileUpdates;
+  late final Stream<CampusHistory> history;
   Map<String, dynamic>? detail;
   int section = 0;
   bool signingOut = false;
@@ -42,13 +40,8 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
     super.initState();
     final services = widget.services;
     final uid = widget.user.uid;
-    profile = services.profile(uid);
-    profileUpdates = profile.snapshots();
-    history = services
-        .inbox(uid)
-        .orderBy('createdAt', descending: true)
-        .limit(100)
-        .snapshots(includeMetadataChanges: true);
+    profileUpdates = services.profileUpdates(widget.user);
+    history = services.historyUpdates(widget.user);
     widget.push.activate(uid);
     widget.events.addListener(handleNotice);
     WidgetsBinding.instance.addObserver(this);
@@ -106,24 +99,18 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
     final uid = widget.user.uid;
     try {
       final services = widget.services;
-      final user = services.auth.currentUser;
-      if (user?.uid != uid) return;
-      await user!.reload().timeout(const Duration(seconds: 10));
-      final doc = await services
-          .inbox(uid)
-          .doc(id)
-          .get(const GetOptions(source: Source.server))
-          .timeout(const Duration(seconds: 10));
-      if (!mounted || services.auth.currentUser?.uid != uid || signingOut) {
+      if (services.currentAccount?.uid != uid) return;
+      final notice = await services.remoteNotice(widget.user, id!);
+      if (!mounted || services.currentAccount?.uid != uid || signingOut) {
         return;
       }
-      if (!doc.exists) {
+      if (notice == null) {
         toast('El aviso no está disponible para esta cuenta.');
         return;
       }
       setState(() {
         section = 0;
-        detail = doc.data();
+        detail = notice;
       });
     } catch (error) {
       toast(errorText(error));
@@ -145,10 +132,10 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
   @override
   Widget build(
     BuildContext context,
-  ) => StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+  ) => StreamBuilder<Map<String, dynamic>?>(
     stream: profileUpdates,
     builder: (context, snapshot) {
-      final data = snapshot.data?.data();
+      final data = snapshot.data;
       if (data != null && !deviceChecked) {
         deviceChecked = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -176,11 +163,16 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
           (null, _, _) when snapshot.hasError => CampusScroll(
             child: FeedbackText(errorText(snapshot.error!), isError: true),
           ),
-          (null, _, _) when !snapshot.hasData => const Center(
+          (null, _, _) when snapshot.connectionState == ConnectionState.waiting => const Center(
             child: CircularProgressIndicator(),
           ),
           (null, _, _) => CampusScroll(
-            child: ProfileEditor(profile: profile, email: widget.user.email),
+            child: ProfileEditor(
+              user: widget.user,
+              onSave: (name) => widget.services.saveProfile(
+                widget.user, name, creating: true,
+              ),
+            ),
           ),
           (_, 0, final current?) => CampusScroll(
             child: NoticeDetail(data: current),
@@ -190,7 +182,7 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
               history: history,
               onOpen: (notice) {
                 if (!signingOut &&
-                    widget.services.auth.currentUser?.uid == widget.user.uid) {
+                    widget.services.currentAccount?.uid == widget.user.uid) {
                   setState(() => detail = notice);
                 }
               },
@@ -198,10 +190,12 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
           ),
           (final profileData?, 1, _) => CampusScroll(
             child: ProfileEditor(
-              profile: profile,
-              email: widget.user.email,
+              user: widget.user,
               data: profileData,
-              requestPermission: () => widget.push.sync(ask: true),
+              onSave: (name) => widget.services.saveProfile(
+                widget.user, name, creating: false,
+              ),
+              requestPermission: selfHosted ? null : () => widget.push.sync(ask: true),
             ),
           ),
           _ => CampusScroll(
@@ -245,25 +239,29 @@ class _CampusHomeState extends State<CampusHome> with WidgetsBindingObserver {
 }
 
 String displayTime(Object? value, BuildContext context) {
-  if (value is! Timestamp) return 'Sincronizando';
-  final date = value.toDate().toLocal();
+  final date = switch (value) {
+    Timestamp timestamp => timestamp.toDate().toLocal(),
+    String encoded => DateTime.tryParse(encoded)?.toLocal(),
+    _ => null,
+  };
+  if (date == null) return 'Sincronizando';
   final local = MaterialLocalizations.of(context);
   return '${local.formatCompactDate(date)} · ${local.formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
 }
 
 class Inbox extends StatelessWidget {
   const Inbox({required this.history, required this.onOpen, super.key});
-  final Stream<QuerySnapshot<Map<String, dynamic>>> history;
+  final Stream<CampusHistory> history;
   final ValueChanged<Map<String, dynamic>> onOpen;
 
   @override
   Widget build(
     BuildContext context,
-  ) => StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+  ) => StreamBuilder<CampusHistory>(
     stream: history,
     builder: (context, snapshot) {
       final theme = Theme.of(context);
-      final docs = snapshot.data?.docs;
+      final docs = snapshot.data?.notices;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -274,9 +272,11 @@ class Inbox extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          if (snapshot.data?.metadata.isFromCache == true)
+          if (snapshot.data?.fromCache == true)
             const FeedbackText(
-              'Mostrando la copia del dispositivo mientras Firestore se sincroniza.',
+              selfHosted
+                  ? 'Mostrando la copia del dispositivo mientras vuelve la conexión.'
+                  : 'Mostrando la copia del dispositivo mientras Firestore se sincroniza.',
             ),
           const SizedBox(height: 16),
           if (snapshot.hasError)
@@ -305,10 +305,10 @@ class Inbox extends StatelessWidget {
                     vertical: 8,
                   ),
                   leading: const Icon(Icons.campaign_outlined),
-                  title: Text(doc.get('title') as String),
-                  subtitle: Text(displayTime(doc.get('createdAt'), context)),
+                  title: Text(doc['title'] as String),
+                  subtitle: Text(displayTime(doc['createdAt'], context)),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => onOpen(doc.data()),
+                  onTap: () => onOpen(doc),
                 ),
               ),
         ],
@@ -352,14 +352,14 @@ class NoticeDetail extends StatelessWidget {
 
 class ProfileEditor extends StatefulWidget {
   const ProfileEditor({
-    required this.profile,
-    required this.email,
+    required this.user,
+    required this.onSave,
     this.data,
     this.requestPermission,
     super.key,
   });
-  final DocumentReference<Map<String, dynamic>> profile;
-  final String? email;
+  final CampusAccount user;
+  final Future<void> Function(String) onSave;
   final Map<String, dynamic>? data;
   final Future<String> Function()? requestPermission;
 
@@ -405,16 +405,7 @@ class _ProfileEditorState extends State<ProfileEditor> {
   Future<String> save() async {
     final value = name.text.trim();
     if (value.isEmpty) throw ServiceError('Escribe tu nombre.');
-    final profile = widget.profile;
-    if (widget.data == null) {
-      await profile
-          .set({'displayName': value, 'role': 'user'})
-          .timeout(const Duration(seconds: 12));
-    } else {
-      await profile
-          .update({'displayName': value})
-          .timeout(const Duration(seconds: 12));
-    }
+    await widget.onSave(value);
     return 'Nombre actualizado.';
   }
 
@@ -432,7 +423,7 @@ class _ProfileEditorState extends State<ProfileEditor> {
           ),
         ),
         const SizedBox(height: 8),
-        Text(widget.email ?? '', style: theme.textTheme.bodyLarge),
+        Text(widget.user.email ?? '', style: theme.textTheme.bodyLarge),
         if (exists)
           Text(
             widget.data!['role'] == 'admin' ? 'Administración' : 'Estudiante',
@@ -451,6 +442,10 @@ class _ProfileEditorState extends State<ProfileEditor> {
           onPressed: busy ? null : () => run(save),
           child: Text(exists ? 'Guardar cambios' : 'Crear perfil'),
         ),
+        if (selfHosted) ...[
+          const SizedBox(height: 24),
+          const Text('Los avisos se actualizan en el historial al conectarse al servidor.'),
+        ],
         if (widget.requestPermission case final permission?) ...[
           const SizedBox(height: 24),
           Text('Notificaciones', style: theme.textTheme.titleMedium),

@@ -45,6 +45,31 @@ La contraseña de emulador es `AvisoDemo2026!` para las tres cuentas. La pantall
 
 La demo escribe el historial mediante Firebase emulado y permite probar el permiso nativo desde **Perfil**. La entrega remota requiere el proyecto Firebase, el backend HTTPS y los registros de cada plataforma descritos en la [guía de FCM/APNs](<README for IAS/cloud.md>).
 
+## Backend autohospedado por SSH
+
+El modo `SELF_HOSTED` usa una API HTTPS o un túnel SSH hacia un servidor externo. Los contenedores de Aviso Campus usan un frontend en loopback, una red Docker privada para la API y almacenamiento SQLite persistente. La API crea cuentas, valida contraseñas con scrypt, emite sesiones revocables, limita los datos por UID y asigna el rol administrador desde el servidor. Los avisos quedan en el historial con ID y resultado por destinatario. La app consulta los nuevos avisos en la vista Historial y conserva una copia por cuenta para cuando se pierde la conexión.
+
+**Evidencia del servidor.** Se comprobó `/aviso-campus/health` desde la Mac a través de SSH y se obtuvo HTTP 401 al consultar sin sesión. En un contenedor aislado del mismo backend pasaron el registro, las credenciales incorrectas, la edición de perfil, los rechazos de privilegios y acceso ajeno, los envíos a uno, dos y tres destinatarios, la deduplicación concurrente, la revocación de sesión y la persistencia tras reiniciar. El modo autohospedado se conectó en el código de la app. Su compilación y prueba en dispositivos quedan pendientes. Las capturas de abajo corresponden a la demo con Firebase Emulator Suite.
+
+**Alcance.** El servidor autohospedado sustituye autenticación y almacenamiento por su propia API. La especificación pide Firebase Authentication y FCM/APNs de forma explícita. El modo Firebase de la app conserva esas integraciones. Para verificar push remoto todavía hacen falta las credenciales y el proyecto de Firebase, más la firma de iOS y APNs. En modo autohospedado la entrega es al historial y no hay notificaciones del sistema en segundo plano. [Guía de Firebase y APNs](<README for IAS/cloud.md>)
+
+Desde la máquina que ejecuta el simulador, abre el túnel en una terminal con un usuario SSH autorizado:
+
+```sh
+ssh -N -o ExitOnForwardFailure=yes \
+  -L 127.0.0.1:18787:127.0.0.1:18787 <usuario@servidor>
+curl --fail http://127.0.0.1:18787/aviso-campus/health  # en otra terminal
+```
+
+Para un simulador iOS, ejecuta lo siguiente desde la raíz del clon. En el emulador Android de Google, cambia `127.0.0.1` por `10.0.2.2`. Otra opción en Android es `adb reverse tcp:18787 tcp:18787` y mantener `127.0.0.1`. La ruta HTTP del túnel requiere la variante Android de depuración.
+
+```sh
+./scripts/mobile <id> --dart-define=SELF_HOSTED=true \
+  --dart-define=BACKEND_URL=http://127.0.0.1:18787/aviso-campus
+```
+
+El modo autohospedado registra las cuentas desde la app. El operador del servidor promueve a la cuenta administradora después de registrarla. Para montar una instancia propia y repetir las pruebas, consulta la [guía de despliegue](deploy/self-hosted/README.md).
+
 ## Capturas de la app
 
 La prueba de integración pasó en un AVD Android API 37 con una imagen Google Play y en un iPhone 18 Pro simulado con iOS 27.2 en Xcode 27.2. Ambas ejecuciones utilizaron Authentication y Firestore emulados. Los resultados marcados como **Demo** corresponden a la escritura en historial. [Resultado Android](evidence/android/test-result.txt) · [Resultado iOS](evidence/ios/test-result.txt)

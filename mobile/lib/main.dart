@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'campus.dart';
@@ -48,7 +47,7 @@ class _CampusAppState extends State<CampusApp> {
   final messenger = GlobalKey<ScaffoldMessengerState>();
   final events = ValueNotifier<NoticeEvent?>(null);
   late final PushDevices push;
-  late final Stream<User?> session;
+  late final Stream<CampusAccount?> session;
   late CampusTheme campusTheme;
   late ThemeMode mode;
 
@@ -62,7 +61,7 @@ class _CampusAppState extends State<CampusApp> {
     mode =
         ThemeMode.values.asNameMap()[prefs.getString('themeMode')] ??
         ThemeMode.system;
-    session = widget.services.auth.authStateChanges();
+    session = widget.services.sessionChanges();
     push = PushDevices(widget.services, (event) {
       if (event.uid == null) {
         messenger.currentState?.showSnackBar(
@@ -112,7 +111,7 @@ class _CampusAppState extends State<CampusApp> {
       theme: theme(Brightness.light),
       darkTheme: theme(Brightness.dark),
       themeMode: mode,
-      home: StreamBuilder<User?>(
+      home: StreamBuilder<CampusAccount?>(
         stream: session,
         builder: (context, snapshot) {
           final settings = PopupMenuButton<String>(
@@ -210,16 +209,9 @@ class _LoginState extends State<Login> {
     try {
       final services = widget.services;
       if (registering && demoEmail == null) {
-        final credential = await services.auth.createUserWithEmailAndPassword(
-          email: address,
-          password: secret,
-        );
-        await services.ensureProfile(credential.user!, displayName);
+        await services.register(address, secret, displayName);
       } else {
-        await services.auth.signInWithEmailAndPassword(
-          email: address,
-          password: secret,
-        );
+        await services.signIn(address, secret);
       }
     } catch (failure) {
       if (mounted) {
@@ -335,9 +327,12 @@ class _LoginState extends State<Login> {
                         ),
                       ),
                     ),
-                    validator: (value) => value!.length < 6
-                        ? 'Escribe al menos seis caracteres.'
-                        : null,
+                    validator: (value) {
+                      final minimum = registering && selfHosted ? 8 : 6;
+                      return value!.length < minimum
+                          ? 'Escribe al menos $minimum caracteres.'
+                          : null;
+                    },
                   ),
                   if (error != null) ...[
                     const SizedBox(height: 12),

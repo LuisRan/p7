@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'services.dart';
@@ -10,7 +9,7 @@ import 'widgets.dart';
 class Composer extends StatefulWidget {
   const Composer({required this.services, required this.user, super.key});
   final CampusServices services;
-  final User user;
+  final CampusAccount user;
 
   @override
   State<Composer> createState() => _ComposerState();
@@ -86,6 +85,7 @@ class _ComposerState extends State<Composer> {
   }
 
   String statusLabel(Object? status) => switch (status) {
+    'hosted_inbox_only' => 'Guardado en el servidor · Historial',
     'demo_history_only' => 'Guardado en historial · Demo',
     'fcm_accepted' => 'Aceptado por FCM',
     'no_device' => 'Sin dispositivo vinculado',

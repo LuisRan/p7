@@ -1,5 +1,5 @@
 import { FieldValue } from 'firebase-admin/firestore';
-import { hash } from './dispatch.js';
+import { hash } from './notice-contract.js';
 
 export async function linkDevice(db, installation, uid, token, platform) {
   const device = db.collection('devices').doc(installation);

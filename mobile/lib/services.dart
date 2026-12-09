@@ -7,10 +7,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-const demo = bool.fromEnvironment('DEMO', defaultValue: true);
+part 'hosted_session.dart';
+
+const selfHosted = bool.fromEnvironment('SELF_HOSTED');
+const demo = !selfHosted && bool.fromEnvironment('DEMO', defaultValue: true);
 const _project = String.fromEnvironment('FIREBASE_PROJECT_ID');
 const _apiKey = String.fromEnvironment('FIREBASE_API_KEY');
 const _senderId = String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
@@ -70,15 +74,88 @@ String errorText(Object error) {
   return 'No se pudo completar la operación. Intenta de nuevo.';
 }
 
+class CampusAccount {
+  const CampusAccount(this.uid, this.email);
+
+  factory CampusAccount.fromFirebase(User user) =>
+      CampusAccount(user.uid, user.email);
+
+  final String uid;
+  final String? email;
+}
+
+class CampusHistory {
+  const CampusHistory(this.notices, {required this.fromCache});
+
+  final List<Map<String, dynamic>> notices;
+  final bool fromCache;
+}
+
 class CampusServices {
   CampusServices(this.prefs, this.baseUrl);
 
+  _HostedSession? _hosted;
+
   final SharedPreferences prefs;
   final Uri baseUrl;
-  final auth = FirebaseAuth.instance;
-  final db = FirebaseFirestore.instance;
+  FirebaseAuth get auth => FirebaseAuth.instance;
+  FirebaseFirestore get db => FirebaseFirestore.instance;
+
+  CampusAccount? get currentAccount {
+    if (_hosted case final hosted?) return hosted.account;
+    final user = auth.currentUser;
+    return user == null ? null : CampusAccount.fromFirebase(user);
+  }
+
+  Stream<CampusAccount?> sessionChanges() {
+    if (_hosted case final hosted?) return hosted.sessionChanges();
+    return auth.authStateChanges().map(
+      (user) => user == null ? null : CampusAccount.fromFirebase(user),
+    );
+  }
+
+  Future<void> signIn(String email, String password) async {
+    if (_hosted case final hosted?) {
+      await hosted.authenticate(email, password);
+      return;
+    }
+    await auth.signInWithEmailAndPassword(email: email, password: password);
+  }
+
+  Future<void> register(String email, String password, String name) async {
+    if (_hosted case final hosted?) {
+      await hosted.authenticate(email, password, displayName: name);
+      return;
+    }
+    final credential = await auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    await ensureProfile(credential.user!, name);
+  }
 
   static Future<CampusServices> initialize() async {
+    if (selfHosted) {
+      final backend = Uri.tryParse(_backend);
+      if (backend == null ||
+          backend.userInfo.isNotEmpty ||
+          backend.hasQuery ||
+          backend.hasFragment ||
+          backend.host.isEmpty ||
+          (backend.scheme != 'https' &&
+              !(backend.scheme == 'http' &&
+                  const ['127.0.0.1', 'localhost', '10.0.2.2']
+                      .contains(backend.host)))) {
+        throw ServiceError('Configura la URL del servidor o del túnel SSH.');
+      }
+      final services = CampusServices(
+        await SharedPreferences.getInstance(),
+        backend,
+      );
+      services._hosted = _HostedSession(services);
+      await services._hosted!.restore();
+      return services;
+    }
     final appId = Platform.isAndroid ? _androidAppId : _iosAppId;
     final apiKey = Platform.isIOS && _iosApiKey.isNotEmpty
         ? _iosApiKey
@@ -140,22 +217,104 @@ class CampusServices {
     }
   }
 
+  Stream<Map<String, dynamic>?> profileUpdates(CampusAccount account) {
+    if (_hosted case final hosted?) return hosted.profileUpdates(account);
+    return profile(account.uid).snapshots().map((snapshot) => snapshot.data());
+  }
+
+  Stream<CampusHistory> historyUpdates(CampusAccount account) {
+    if (_hosted case final hosted?) return hosted.historyUpdates(account);
+    return inbox(account.uid)
+        .orderBy('createdAt', descending: true)
+        .limit(100)
+        .snapshots(includeMetadataChanges: true)
+        .map((snapshot) => CampusHistory(
+          snapshot.docs.map((doc) => doc.data()).toList(),
+          fromCache: snapshot.metadata.isFromCache,
+        ));
+  }
+
+  Future<void> saveProfile(
+    CampusAccount account,
+    String name, {
+    required bool creating,
+  }) async {
+    if (_hosted case final hosted?) {
+      await hosted.saveProfile(account, name);
+    } else if (creating) {
+      await profile(account.uid)
+          .set({'displayName': name, 'role': 'user'})
+          .timeout(const Duration(seconds: 12));
+    } else {
+      await profile(account.uid)
+          .update({'displayName': name})
+          .timeout(const Duration(seconds: 12));
+    }
+  }
+
+  Future<Map<String, dynamic>?> remoteNotice(
+    CampusAccount account,
+    String id,
+  ) async {
+    if (_hosted != null) {
+      return request(account, 'GET', '/v1/inbox/$id');
+    }
+    final user = auth.currentUser;
+    if (user?.uid != account.uid) return null;
+    await user!.reload().timeout(const Duration(seconds: 10));
+    final snapshot = await inbox(account.uid)
+        .doc(id)
+        .get(const GetOptions(source: Source.server))
+        .timeout(const Duration(seconds: 10));
+    return snapshot.data();
+  }
+
   Future<Map<String, dynamic>> request(
-    User user,
+    CampusAccount account,
     String method,
     String path, {
     Map<String, dynamic>? body,
     String? idempotencyKey,
   }) async {
-    if (auth.currentUser?.uid != user.uid) {
+    if (_hosted case final hosted?) {
+      return hosted.request(
+        account,
+        method,
+        path,
+        body: body,
+        idempotencyKey: idempotencyKey,
+      );
+    }
+    final user = auth.currentUser;
+    if (user == null || user.uid != account.uid) {
       throw ServiceError('La sesión cambió.', 401);
     }
     final token = await user.getIdToken();
-    if (token == null || auth.currentUser?.uid != user.uid) {
+    if (token == null || auth.currentUser?.uid != account.uid) {
       throw ServiceError('La sesión cambió.', 401);
     }
-    final req = http.Request(method, baseUrl.replace(path: path))
-      ..headers['Authorization'] = 'Bearer $token';
+    final result = await _jsonRequest(
+      method, path, token: token, body: body, idempotencyKey: idempotencyKey,
+    );
+    if (auth.currentUser?.uid != account.uid) {
+      throw ServiceError('La sesión cambió.', 401);
+    }
+    return result;
+  }
+
+  Future<Map<String, dynamic>> _jsonRequest(
+    String method,
+    String path, {
+    String? token,
+    Map<String, dynamic>? body,
+    String? idempotencyKey,
+  }) async {
+    final prefix = selfHosted
+        ? baseUrl.path.replaceFirst(RegExp(r'/+$'), '')
+        : '';
+    final req = http.Request(method, baseUrl.replace(path: '$prefix$path'))
+      ..followRedirects = false;
+    if (token != null) req.headers['Authorization'] = 'Bearer $token';
     if (idempotencyKey != null) req.headers['Idempotency-Key'] = idempotencyKey;
     if (body != null) {
       req.headers['Content-Type'] = 'application/json';
@@ -168,18 +327,21 @@ class CampusServices {
           .send(req)
           .then(http.Response.fromStream)
           .timeout(const Duration(seconds: 30));
-      if (auth.currentUser?.uid != user.uid) {
-        throw ServiceError('La sesión cambió.', 401);
-      }
       if (response.statusCode == 204) return {};
-      final data =
-          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      Map<String, dynamic>? data;
+      try {
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (decoded is Map<String, dynamic>) data = decoded;
+      } on FormatException {
+        if (response.statusCode == 200) rethrow;
+      }
       if (response.statusCode != 200) {
         throw ServiceError(
-          data['error'] as String? ?? 'Error de servicio.',
+          data?['error'] as String? ?? 'Error de servicio.',
           response.statusCode,
         );
       }
+      if (data == null) throw const FormatException();
       return data;
     } on FormatException {
       throw ServiceError('El servidor devolvió una respuesta inválida.');
@@ -208,7 +370,7 @@ class PushDevices {
   FirebaseMessaging get _messaging => FirebaseMessaging.instance;
 
   void start() {
-    if (demo) return;
+    if (demo || selfHosted) return;
     subscriptions.add(
       FirebaseMessaging.onMessage.listen((message) => _notify(message, false)),
     );
@@ -257,6 +419,7 @@ class PushDevices {
   }
 
   Future<String> sync({bool ask = false}) => _serialize(() async {
+    if (selfHosted) return 'Los avisos se sincronizan al abrir el historial.';
     if (demo && !ask) return 'Historial activo en la demo.';
     final user = services.auth.currentUser;
     if (user == null || user.uid != _activeUid) {
@@ -284,7 +447,7 @@ class PushDevices {
     if (!enable) {
       await messaging.setAutoInitEnabled(false);
       if (stored != null) {
-        await services.request(user, 'DELETE', '/v1/devices/$stored');
+        await services.request(CampusAccount.fromFirebase(user), 'DELETE', '/v1/devices/$stored');
       }
       return 'Permiso sin conceder. Puedes consultar el historial o activarlo en Ajustes.';
     }
@@ -300,7 +463,7 @@ class PushDevices {
     final installation = stored ?? randomKey();
     if (stored == null) await prefs.setString('installation', installation);
     await services.request(
-      user,
+      CampusAccount.fromFirebase(user),
       'PUT',
       '/v1/devices/$installation',
       body: {
@@ -311,9 +474,13 @@ class PushDevices {
     return 'Dispositivo vinculado para recibir avisos.';
   });
 
-  Future<void> signOut(User user) => _serialize(() async {
+  Future<void> signOut(CampusAccount user) => _serialize(() async {
     _activeUid = null;
     try {
+      if (services._hosted case final hosted?) {
+        await hosted.signOut(user);
+        return;
+      }
       final installation = services.prefs.getString('installation');
       if (!demo && installation != null) {
         try {

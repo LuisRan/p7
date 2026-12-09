@@ -1,0 +1,56 @@
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 64
+  logging:
+    driver: json-file
+    options: { max-size: "5m", max-file: "2" }
+  networks: [private]
+
+services:
+  frontend:
+    <<: *service
+    image: nginxinc/nginx-unprivileged:1.28.0-alpine
+    networks: [entry, private]
+    ports:
+      - "127.0.0.1:${AVISO_PORT:-18787}:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs: [/tmp]
+    mem_limit: 64m
+    cpus: 0.25
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/aviso-campus/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  backend:
+    <<: *service
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+      target: cloud
+    command: ["node", "hosted.js"]
+    environment:
+      AVISO_DB: /data/aviso.sqlite
+    volumes:
+      - ./data:/data
+    mem_limit: 256m
+    cpus: 0.75
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r => {if (!r.ok) process.exit(1)}).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+networks:
+  entry: {}
+  private:
+    internal: true
