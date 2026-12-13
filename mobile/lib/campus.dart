@@ -340,6 +340,10 @@ class NoticeDetail extends StatelessWidget {
           displayTime(data['createdAt'], context),
           style: theme.textTheme.labelLarge,
         ),
+        if (data['wearAcknowledgedAt'] case final String acknowledgedAt) ...[
+          const SizedBox(height: 8),
+          Text('Confirmado desde el reloj · ${displayTime(acknowledgedAt, context)}'),
+        ],
         const SizedBox(height: 20),
         const Divider(),
         const SizedBox(height: 12),

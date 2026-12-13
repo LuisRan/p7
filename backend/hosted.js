@@ -27,6 +27,11 @@ db.exec(`
     uid TEXT NOT NULL REFERENCES accounts(uid), notice_id TEXT NOT NULL REFERENCES notices(id),
     status TEXT NOT NULL, PRIMARY KEY (uid, notice_id)
   ) STRICT;
+  CREATE TABLE IF NOT EXISTS wear_acknowledgements (
+    uid TEXT NOT NULL, notice_id TEXT NOT NULL, event_id TEXT NOT NULL,
+    acknowledged_at TEXT NOT NULL, PRIMARY KEY (uid, notice_id),
+    UNIQUE (uid, event_id), FOREIGN KEY (uid, notice_id) REFERENCES deliveries(uid, notice_id)
+  ) STRICT;
 `);
 
 function accountEmail(value) {
@@ -204,8 +209,11 @@ api.post('/v1/notifications', (req, res) => {
 });
 
 const inboxQuery = `
-  SELECT n.id, n.title, n.body, n.created_at AS createdAt FROM notices n
-  JOIN deliveries d ON d.notice_id = n.id WHERE d.uid = ?
+  SELECT n.id, n.title, n.body, n.created_at AS createdAt,
+    a.acknowledged_at AS wearAcknowledgedAt FROM notices n
+  JOIN deliveries d ON d.notice_id = n.id
+  LEFT JOIN wear_acknowledgements a ON a.uid = d.uid AND a.notice_id = n.id
+  WHERE d.uid = ?
 `;
 api.get('/v1/inbox', (req, res) => {
   res.json({ notices: db.prepare(`${inboxQuery} ORDER BY n.created_at DESC, n.id DESC LIMIT 100`).all(req.actor.uid) });
@@ -214,6 +222,33 @@ api.get('/v1/inbox/:id', (req, res) => {
   const notice = db.prepare(`${inboxQuery} AND n.id = ?`).get(req.actor.uid, req.params.id);
   if (!notice) throw new HttpError(404, 'El aviso no está disponible para esta cuenta.');
   res.json(notice);
+});
+
+api.put('/v1/inbox/:id/wear-ack', (req, res) => {
+  const uid = req.actor.uid;
+  const id = req.params.id;
+  const eventId = req.body?.eventId;
+  if (req.body?.version !== 1 ||
+      typeof eventId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(eventId)) {
+    throw new HttpError(400, 'Confirmación del reloj inválida.');
+  }
+  const acknowledgement = transaction(() => {
+    if (!db.prepare('SELECT 1 FROM deliveries WHERE uid = ? AND notice_id = ?').get(uid, id)) {
+      throw new HttpError(404, 'El aviso no está disponible para esta cuenta.');
+    }
+    const priorEvent = db.prepare('SELECT notice_id FROM wear_acknowledgements WHERE uid = ? AND event_id = ?').get(uid, eventId);
+    if (priorEvent && priorEvent.notice_id !== id) {
+      throw new HttpError(409, 'La confirmación pertenece a otro aviso.');
+    }
+    db.prepare(`
+      INSERT INTO wear_acknowledgements VALUES (?, ?, ?, ?) ON CONFLICT(uid, notice_id) DO NOTHING
+    `).run(uid, id, eventId, new Date().toISOString());
+    return db.prepare(`
+      SELECT event_id AS eventId, acknowledged_at AS wearAcknowledgedAt
+      FROM wear_acknowledgements WHERE uid = ? AND notice_id = ?
+    `).get(uid, id);
+  });
+  res.json(acknowledgement);
 });
 
 api.use((_req, res) => res.status(404).json({ error: 'Recurso no disponible.' }));
@@ -225,4 +260,4 @@ api.use((error, _req, res, _next) => {
     error: error instanceof HttpError ? error.message : 'No se pudo completar la solicitud.',
   });
 });
-api.listen(8787, '0.0.0.0');
+api.listen(Number(process.env.PORT ?? 8787), '0.0.0.0');
