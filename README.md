@@ -283,3 +283,18 @@ El backlog se publicó en Issues. El intento de crear GitHub Projects se bloque�
 - **GitHub.** La app se publicó en `main` con los commits de `feature/cloud-notifications`. La integración original fue directa. Siguen pendientes el PR con revisión independiente, las comprobaciones alojadas de Actions y el tablero de Projects. GitHub rechazó publicar el workflow con la credencial actual. [Issue de entrega](https://github.com/LuisRan/p7/issues/1) · [Historial de commits](https://github.com/LuisRan/p7/commits/main/) · [Borrador del PR en inglés](<README for IAS/pull-request.md>) · [Plantilla de CI](.github/practice-checks.template.yml)
 - **Autoría e IA.** La cuenta autora es `LuisRan`. Se usó OpenAI Codex para implementar código, automatizar pruebas y preparar documentación. Se verificó el resultado con las pruebas, compilaciones y capturas de este README. Durante la verificación se corrigieron la resolución de Base64 en Gradle, los mínimos de iOS en CocoaPods, el arranque con UIScene y el acceso a los emuladores mediante ADB. Se desarrolló una app nueva para esta práctica. [Registro de autoría y correcciones](<README for IAS/delivery.md>)
 - **Entrega académica.** La liga de GitHub se entrega en Classroom. Las aportaciones y revisiones de Salones y POW se registran en sus repositorios cuando el docente asigna los issues. Esta práctica no aporta evidencia de esas contribuciones ni del mínimo acumulado del parcial.
+
+## Confirmaciones desde Wear OS (Práctica 9)
+
+En el modo autohospedado, la app complementaria de [Práctica 9](https://github.com/LuisRan/p9)
+puede enviar al reloj un aviso de la cuenta activa. Al sincronizar la confirmación, el teléfono hace
+`PUT /v1/inbox/:id/wear-ack` con un token de P7 y `{"version":1,"eventId":"<uuid-v4>"}`.
+La API comprueba la sesión y que el aviso se haya entregado a esa cuenta. Guarda la primera
+confirmación con hora del servidor. Los reintentos conservan ese resultado. El detalle de Aviso
+Campus muestra la confirmación como parte del historial. Esta integración usa la API autohospedada.
+
+Prueba específica del contrato con Node 22 o posterior y las dependencias instaladas:
+
+```sh
+node --test backend/test/hosted-wear.test.js
+```
